@@ -73,7 +73,6 @@
 
   <!-- VIEW 2: STUDENT PORTAL -->
   <section id="studentView" class="hidden flex-1 max-w-7xl w-full mx-auto p-6 space-y-6">
-    <!-- 1. Multi-Factor Overall Exam Readiness -->
     <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm print-shadow-none">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
@@ -85,7 +84,6 @@
       <div id="readinessCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
     </div>
 
-    <!-- 2. Next Tasks to Complete & Assigned CBT Tests -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div class="lg:col-span-1 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm print-shadow-none">
         <h3 class="text-base font-extrabold text-slate-900 mb-1">Next Tasks to Complete</h3>
@@ -104,7 +102,6 @@
       </div>
     </div>
 
-    <!-- 3. Expandable Daily -> Weekly -> Monthly Study Plan -->
     <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm print-shadow-none">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
@@ -137,7 +134,6 @@
       </div>
     </div>
 
-    <!-- 4. Chapterwise Progression Map -->
     <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm print-shadow-none">
       <h3 class="text-base font-extrabold text-slate-900 mb-3">Chapterwise Progression Map</h3>
       <div class="overflow-x-auto">
@@ -172,7 +168,6 @@
       </div>
     </div>
 
-    <!-- Next Paper / HW Generation Reminders Queue -->
     <div class="bg-amber-50/70 rounded-2xl border border-amber-200 p-6 shadow-sm print-shadow-none">
       <div class="flex items-center justify-between mb-3">
         <div>
@@ -184,7 +179,6 @@
       <div id="paperRemindersList" class="space-y-3"></div>
     </div>
 
-    <!-- Cohort Summary Table -->
     <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm print-shadow-none">
       <h3 class="text-base font-extrabold text-slate-900 mb-3">Cohort Positioning Matrix (Admin Only)</h3>
       <div class="overflow-x-auto">
@@ -205,10 +199,8 @@
       </div>
     </div>
 
-    <!-- Individual Student Deep-Dive Card -->
     <div id="adminIndividualReportCard" class="hidden bg-white rounded-2xl border-2 border-indigo-200 p-6 shadow-sm print-shadow-none space-y-4"></div>
 
-    <!-- Flagged Questions Queue -->
     <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm print-shadow-none">
       <div class="flex items-center justify-between mb-3">
         <div>
@@ -293,7 +285,6 @@
   </div>
 
   <script>
-    // REPLACE THIS URL WITH YOUR DEPLOYED GOOGLE APPS SCRIPT WEB APP URL
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwFy-k97JJ2TeTys3Vafbwtdvq5kPEdXEczYP-irRy_6EA41RQO2q2IpuZqCcdMWe-s9w/exec";
 
     let currentUser = null;
@@ -306,12 +297,10 @@
     let secondsRemaining = 0;
     let testStartTime = 0;
 
-    // High-Concurrency Resilient API Call with Staggered Jitter + Exponential Backoff
     async function apiCallWithRetry(payload, maxRetries = 4) {
-      if (GAS_WEB_APP_URL === "https://script.google.com/macros/s/AKfycbwFy-k97JJ2TeTys3Vafbwtdvq5kPEdXEczYP-irRy_6EA41RQO2q2IpuZqCcdMWe-s9w/exec") {
+      if (!GAS_WEB_APP_URL || !GAS_WEB_APP_URL.startsWith("https://script.google.com/")) {
         throw new Error("Configure GAS_WEB_APP_URL in index.html or click 'Preview with Offline Demo Data'.");
       }
-      // Random micro-stagger (0 - 2.5s) for test submissions to smooth 100+ simultaneous bursts
       if (payload.action === "submitTest") {
         await new Promise(r => setTimeout(r, Math.random() * 2500));
       }
@@ -338,7 +327,10 @@
       const userId = document.getElementById("loginUserId").value.trim();
       const pin = document.getElementById("loginPin").value.trim();
       const errBox = document.getElementById("loginError");
+      const btn = document.getElementById("loginBtn");
       errBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
 
       try {
         const data = await apiCallWithRetry({ action: "login", userId, pin }, 2);
@@ -353,6 +345,9 @@
       } catch (err) {
         errBox.textContent = err.message;
         errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Access Portal";
       }
     }
 
@@ -413,7 +408,7 @@
       `).join("") : `<p class="text-xs text-slate-500">All current tasks up to date. Start an active CWT below!</p>`;
 
       const testsEl = document.getElementById("availableTestsGrid");
-      testsEl.innerHTML = (d.available_tests || []).map(test => `
+      testsEl.innerHTML = (d.available_tests || []).length ? d.available_tests.map(test => `
         <div class="p-4 rounded-xl border border-slate-200 hover:border-indigo-400 transition flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between text-[11px] font-bold text-indigo-600 uppercase mb-1">
@@ -426,7 +421,7 @@
             Launch CBT Exam →
           </button>
         </div>
-      `).join("");
+      `).join("") : `<p class="text-xs text-slate-500">No active test papers assigned yet. Drop a test JSON into CBT_Tests_Inbox to publish one.</p>`;
 
       if (d.study_plan) {
         const sp = d.study_plan;
@@ -489,7 +484,6 @@
       filter.innerHTML = `<option value="ALL">All Students (Cohort Overview)</option>` +
         students.map(s => `<option value="${s.student_id}">${s.name} (${s.batch})</option>`).join("");
 
-      // Next Paper / HW Generation Reminders
       const reminders = currentDashboard.paper_reminders || [];
       document.getElementById("reminderCountBadge").textContent = `${reminders.length} Recent`;
       document.getElementById("paperRemindersList").innerHTML = reminders.length ? reminders.map(r => `
@@ -563,7 +557,6 @@
       `;
     }
 
-    // OFFLINE-RESILIENT CBT EXAM ENGINE (ZERO SERVER LOAD DURING EXAM)
     function storageKey(testId) {
       return `smartprep_cbt_${currentUser.user_id}_${testId}`;
     }
@@ -578,7 +571,7 @@
     }
 
     async function startTest(testId) {
-      if (GAS_WEB_APP_URL === "https://script.google.com/macros/s/AKfycbwFy-k97JJ2TeTys3Vafbwtdvq5kPEdXEczYP-irRy_6EA41RQO2q2IpuZqCcdMWe-s9w/exec") {
+      if (!GAS_WEB_APP_URL || !GAS_WEB_APP_URL.startsWith("https://script.google.com/")) {
         activePaper = getDemoPaper();
       } else {
         const res = await fetch(`${GAS_WEB_APP_URL}?action=getTestPaper&testId=${encodeURIComponent(testId)}`);
