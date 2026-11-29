@@ -1,0 +1,2246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smartprep Academy — Adaptive Revision & NTA CBT Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+    :root {
+      /* Shared brand colors */
+      --primary:   #3A47A8;
+      --secondary: #0F9D8A;
+      --accent:    #F5A524;
+
+      /* Status colors (same on both dashboards) */
+      --success:   #2E9E5B;
+      --danger:    #D64545;
+      --review:    #7C5CD6;
+      --warning:   #F5A524;
+
+      /* Student dashboard */
+      --student-bg:       #F6F7FC;
+      --student-surface:  #FFFFFF;
+      --student-sidebar:  #FFFFFF;
+      --student-text:     #1B1F3B;
+      --student-muted:    #6B7090;
+      --student-border:   #DDE0F0;
+      --student-tint:     #E8EAFB;
+
+      /* Admin dashboard */
+      --admin-bg:           #F1F3F7;
+      --admin-surface:      #FFFFFF;
+      --admin-sidebar:      #1E2347;
+      --admin-sidebar-text: #A9AFD6;
+      --admin-text:         #161B2E;
+      --admin-muted:        #5F6783;
+      --admin-border:       #D9DDE8;
+      --admin-tint:         #E8EAFB;
+
+      /* Badge colors (text on tinted background) */
+      --badge-success-text: #1F7A44;
+      --badge-success-bg:   #E3F4EA;
+      --badge-danger-text:  #A83030;
+      --badge-danger-bg:    #FBE6E6;
+      --badge-review-text:  #5B3FB5;
+      --badge-review-bg:    #EEE9FB;
+      --badge-warning-text: #8A5A00;
+      --badge-warning-bg:   #FDF0D5;
+    }
+
+    html.dark {
+      --primary:   #6875E8;
+      --secondary: #2DD4BF;
+      --accent:    #FBBF24;
+
+      --student-bg:       #111424;
+      --student-surface:  #191D33;
+      --student-sidebar:  #191D33;
+      --student-text:     #EEF0FA;
+      --student-muted:    #9BA1C4;
+      --student-border:   #2B3152;
+      --student-tint:     #232947;
+
+      --admin-bg:           #0F1220;
+      --admin-surface:      #191D33;
+      --admin-sidebar:      #0B0D18;
+      --admin-sidebar-text: #A9AFD6;
+      --admin-text:         #EEF0FA;
+      --admin-muted:        #9BA1C4;
+      --admin-border:       #2B3152;
+      --admin-tint:         #232947;
+
+      --badge-success-text: #6EE7B7;
+      --badge-success-bg:   rgba(46, 158, 91, 0.2);
+      --badge-danger-text:  #FCA5A5;
+      --badge-danger-bg:    rgba(214, 69, 69, 0.2);
+      --badge-review-text:  #C4B5FD;
+      --badge-review-bg:    rgba(124, 92, 214, 0.22);
+      --badge-warning-text: #FCD34D;
+      --badge-warning-bg:   rgba(245, 165, 36, 0.2);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--student-bg);
+      color: var(--student-text);
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .master-header {
+      background: var(--student-surface);
+      border-bottom: 1px solid var(--student-border);
+      color: var(--student-text);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .master-banner, .cream-card {
+      background: var(--student-surface);
+      border: 1px solid var(--student-border);
+      box-shadow: 0 4px 16px -4px rgba(27, 31, 59, 0.06);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    /* Map Utility Classes to Semantic Brand & Dashboard Tokens */
+    .bg-white { background-color: var(--student-surface) !important; }
+    .bg-\[\#FAF8F6\] { background-color: var(--student-bg) !important; }
+    .border-\[\#E5E5E5\] { border-color: var(--student-border) !important; }
+    .text-\[\#1E2229\] { color: var(--student-text) !important; }
+    .text-\[\#24431B\] { color: var(--primary) !important; }
+    .text-\[\#5A6275\] { color: var(--student-muted) !important; }
+
+    /* Brand Primary (#3A47A8) */
+    .bg-\[\#5B7CFA\], .bg-\[\#6C8EF2\] { background-color: var(--primary) !important; }
+    .text-\[\#5B7CFA\], .text-\[\#6C8EF2\] { color: var(--primary) !important; }
+    .border-\[\#5B7CFA\] { border-color: var(--primary) !important; }
+    .border-t-\[\#5B7CFA\] { border-top-color: var(--primary) !important; }
+    .border-l-\[\#5B7CFA\] { border-left-color: var(--primary) !important; }
+
+    /* Brand Secondary (#0F9D8A) & Success (#2E9E5B) */
+    .bg-\[\#2BA88C\], .bg-\[\#46BFA9\] { background-color: var(--secondary) !important; }
+    .bg-\[\#5CD1B8\] { background-color: var(--success) !important; color: #FFFFFF !important; }
+    .text-\[\#2BA88C\], .text-\[\#2C9C86\] { color: var(--secondary) !important; }
+    .border-t-\[\#2BA88C\] { border-top-color: var(--secondary) !important; }
+    .border-l-\[\#2BA88C\] { border-left-color: var(--secondary) !important; }
+
+    /* Brand Accent & Warning (#F5A524) */
+    .bg-\[\#F59E0B\], .bg-\[\#FFB35C\], .bg-\[\#FFC478\] { background-color: var(--accent) !important; }
+    .text-\[\#F59E0B\] { color: var(--accent) !important; }
+    .border-t-\[\#F59E0B\] { border-top-color: var(--accent) !important; }
+    .border-l-\[\#F59E0B\] { border-left-color: var(--accent) !important; }
+
+    /* Review / Purple (#7C5CD6) */
+    .bg-\[\#A855B8\] { background-color: var(--review) !important; }
+    .text-\[\#A855B8\] { color: var(--review) !important; }
+    .border-t-\[\#A855B8\] { border-top-color: var(--review) !important; }
+
+    /* Admin Dashboard Surface & Sidebar (#F1F3F7 & #1E2347) */
+    #adminView {
+      background-color: var(--admin-bg);
+      color: var(--admin-text);
+      border-radius: 1.25rem;
+    }
+    .admin-navy-bar {
+      background-color: var(--admin-sidebar) !important;
+      color: #FFFFFF !important;
+    }
+    .admin-navy-bar p {
+      color: var(--admin-sidebar-text) !important;
+    }
+
+    input, select, textarea {
+      background-color: var(--student-bg) !important;
+      color: var(--student-text) !important;
+      border-color: var(--student-border) !important;
+    }
+    html.dark .hover\:bg-slate-50:hover,
+    html.dark .hover\:bg-slate-100:hover,
+    html.dark .hover\:bg-slate-200:hover {
+      background-color: var(--student-tint) !important;
+    }
+    html.light .hover\:bg-slate-50:hover,
+    html.light .hover\:bg-slate-100:hover {
+      background-color: var(--student-tint) !important;
+    }
+
+    .step-transition {
+      animation: fadeSlide 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .chapter-vanish {
+      opacity: 0;
+      transform: scale(0.95);
+      transition: all 0.2s ease-out;
+    }
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.96); }
+    }
+    .live-blinker { animation: livePulse 1.6s infinite ease-in-out; }
+
+    /* NTA CBT Question Palette Statuses (Aligned to Status Tokens) */
+    .palette-btn {
+      width: 38px;
+      height: 38px;
+      font-weight: 700;
+      font-size: 13px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .st-not-visited { background: var(--student-bg); border: 1px solid var(--student-border); color: var(--student-muted); }
+    .st-not-answered { background: var(--danger); color: #FFFFFF; border-radius: 6px 6px 16px 16px; }
+    .st-answered { background: var(--success); color: #FFFFFF; border-radius: 16px 16px 6px 6px; }
+    .st-review { background: var(--review); color: #FFFFFF; border-radius: 50%; }
+    .st-ans-review { background: var(--review); color: #FFFFFF; border-radius: 50%; position: relative; }
+    .st-ans-review::after {
+      content: '✓';
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      background: var(--success);
+      color: #FFFFFF;
+      font-size: 9px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF !important; color: #000000 !important; }
+      .cream-card, .master-banner { box-shadow: none !important; border: 1px solid #D9DDE8 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION BAR (SHARED BRAND TOKENS + NIGHT MODE TOGGLE)          -->
+  <!-- ===================================================================== -->
+  <header class="master-header px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-40 no-print">
+    <div class="flex items-center gap-3 cursor-pointer" onclick="showView('loginView')">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#3A47A8] to-[#0F9D8A] flex items-center justify-center font-black text-base tracking-tight text-white shadow-xs">SP</div>
+      <div>
+        <h1 class="font-extrabold text-sm sm:text-base leading-tight tracking-tight text-[#24431B]">Smartprep Academy</h1>
+        <p class="text-[11px] text-[#5A6275] font-semibold">Adaptive Revision & NTA CBT Engine</p>
+      </div>
+    </div>
+
+    <!-- Integrated Mode Switcher (Visible when logged into Student/Parent Portal) -->
+    <div id="topNavModeSwitch" class="hidden inline-flex p-1 bg-[#FAF8F6] rounded-xl border border-[#E5E5E5] text-xs font-extrabold">
+      <button id="modeBtnLearning" onclick="setStudyMode('LEARNING')"
+        class="px-4 py-1.5 rounded-lg bg-[#6C8EF2] text-white shadow-xs transition flex items-center gap-1.5">
+        <span>📘 Learning Mode</span>
+      </button>
+      <button id="modeBtnRevision" onclick="setStudyMode('REVISION')"
+        class="px-4 py-1.5 rounded-lg text-[#5A6275] hover:text-[#1E2229] transition flex items-center gap-1.5">
+        <span>⚡ Revision Mode</span>
+      </button>
+    </div>
+
+    <!-- Quick View Switcher + Night Mode Toggle -->
+    <div class="flex flex-wrap items-center gap-1.5 bg-[#FAF8F6] border border-[#E5E5E5] px-2.5 py-1.5 rounded-xl text-xs">
+      <button onclick="showView('loginView')" class="px-2.5 py-1 rounded-lg hover:bg-white text-[#1E2229] font-semibold transition">Login</button>
+      <button onclick="startOnboarding()" class="px-2.5 py-1 rounded-lg bg-[#F59E0B] hover:opacity-90 text-white font-extrabold transition">Onboarding</button>
+      <button onclick="quickDemoLogin('STUDENT')" class="px-2.5 py-1 rounded-lg bg-[#5B7CFA] hover:opacity-90 text-white font-semibold transition">Student</button>
+      <button onclick="quickDemoLogin('PARENT')" class="px-2.5 py-1 rounded-lg bg-[#2BA88C] hover:opacity-90 text-white font-semibold transition">Parent</button>
+      <button onclick="openAdminOverview()" class="px-2.5 py-1 rounded-lg bg-[#A855B8] hover:opacity-90 text-white font-semibold transition">Admin</button>
+      <button id="themeToggleBtn" onclick="toggleNightMode()" title="Toggle Warm Night Mode"
+        class="ml-1 px-2.5 py-1 rounded-lg bg-white border border-[#E5E5E5] text-[#1E2229] font-bold hover:opacity-85 transition flex items-center gap-1">
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel" class="hidden sm:inline">Night</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: ROLE-BASED LOGIN                                              -->
+  <!-- ===================================================================== -->
+  <main id="loginView" class="flex-1 flex items-center justify-center p-6">
+    <div class="cream-card rounded-2xl max-w-md w-full p-8 step-transition border-t-4 border-t-[#F59E0B]">
+      <div class="text-center mb-5">
+        <span class="inline-block px-3 py-1 rounded-full bg-[#FAF8F6] text-[#1E2229] border border-[#E5E5E5] text-xs font-bold mb-2">JEE Main • JEE Advanced • NEET • IB • Olympiad</span>
+        <h2 class="text-2xl font-black text-[#24431B]">Portal Sign In</h2>
+        <p class="text-xs text-[#5A6275] mt-1">Sign in with your Student ID (e.g. STU_SMERA or Aarav_01) and PIN</p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1.5 p-1 bg-[#FAF8F6] border border-[#E5E5E5] rounded-xl mb-5 text-xs font-bold">
+        <button type="button" id="roleTabStudent" onclick="setLoginRole('STUDENT')" class="py-2 rounded-lg bg-white text-[#5B7CFA] shadow-xs transition">Student</button>
+        <button type="button" id="roleTabParent" onclick="setLoginRole('PARENT')" class="py-2 rounded-lg text-[#5A6275] hover:text-[#1E2229] transition">Parent</button>
+        <button type="button" id="roleTabAdmin" onclick="setLoginRole('ADMIN')" class="py-2 rounded-lg text-[#5A6275] hover:text-[#1E2229] transition">Mentor / Admin</button>
+      </div>
+
+      <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+        <div>
+          <label id="loginIdLabel" class="block text-xs font-bold uppercase text-[#5A6275] mb-1">Student ID</label>
+          <input id="loginIdInput" type="text" required value="STU_SMERA" class="w-full px-4 py-2.5 rounded-xl border border-[#E5E5E5] bg-[#FAF8F6] focus:ring-2 focus:ring-[#F59E0B] focus:outline-none text-sm font-semibold text-[#1E2229]" />
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label id="loginPinLabel" class="block text-xs font-bold uppercase text-[#5A6275]">Student Security PIN</label>
+            <span id="loginPinHint" class="text-[11px] text-[#5B7CFA] font-semibold">Demo PIN: 2026</span>
+          </div>
+          <input id="loginPinInput" type="password" required value="2026" class="w-full px-4 py-2.5 rounded-xl border border-[#E5E5E5] bg-[#FAF8F6] focus:ring-2 focus:ring-[#F59E0B] focus:outline-none text-sm text-[#1E2229]" />
+        </div>
+        <div id="loginError" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 p-3 rounded-lg"></div>
+        <button id="loginBtn" type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#EA580C] hover:opacity-95 text-white font-extrabold text-sm shadow-sm transition">
+          Enter Portal →
+        </button>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-[#E5E5E5] flex items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-extrabold text-[#1E2229]">New Student or Parent?</p>
+          <p class="text-[11px] text-[#5A6275]">Fast 5-step conversational onboarding.</p>
+        </div>
+        <button onclick="startOnboarding()" class="shrink-0 px-4 py-2 rounded-xl bg-[#5B7CFA] hover:opacity-90 text-white text-xs font-extrabold transition">
+          Start Setup →
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: 5-STEP CONVERSATIONAL ONBOARDING WIZARD                       -->
+  <!-- ===================================================================== -->
+  <section id="onboardingView" class="hidden flex-1 flex flex-col items-center justify-center p-4 sm:p-6">
+    <div class="max-w-3xl w-full cream-card rounded-2xl overflow-hidden border-t-4 border-t-[#F59E0B]">
+      <div class="bg-[#FAF8F6] border-b border-[#E5E5E5] px-6 py-4">
+        <div class="flex items-center justify-between text-xs font-bold mb-2.5">
+          <button id="onboardBackBtn" onclick="prevOnboardStep()" class="text-[#5B7CFA] hover:underline flex items-center gap-1">← Back</button>
+          <span id="onboardStepLabel" class="text-[#1E2229]">Step 1 of 5 • Account Manager</span>
+          <span class="text-[#5A6275]">~90 secs</span>
+        </div>
+        <div class="grid grid-cols-5 gap-1.5">
+          <div id="prog1" class="h-1.5 rounded-full bg-[#F59E0B]"></div>
+          <div id="prog2" class="h-1.5 rounded-full bg-[#E5E5E5]"></div>
+          <div id="prog3" class="h-1.5 rounded-full bg-[#E5E5E5]"></div>
+          <div id="prog4" class="h-1.5 rounded-full bg-[#E5E5E5]"></div>
+          <div id="prog5" class="h-1.5 rounded-full bg-[#E5E5E5]"></div>
+        </div>
+      </div>
+
+      <div class="p-6 sm:p-8">
+        <!-- STEP 1: ONE-TOUCH AUTO-ADVANCE -->
+        <div id="obStep1" class="step-transition space-y-5">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-[#F59E0B]">Question 1 • One-Touch Selection</span>
+            <h2 class="text-xl sm:text-2xl font-black text-[#24431B] mt-1">Who is setting up this account?</h2>
+            <p class="text-xs text-[#5A6275] mt-1">Tap a card below to move immediately to the next step.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <button type="button" onclick="oneTouchSelectManager('PARENT')"
+              class="text-left p-6 rounded-2xl border-2 border-[#E5E5E5] hover:border-[#5B7CFA] bg-[#FAF8F6] active:scale-[0.99] transition space-y-2 group">
+              <div class="flex items-center justify-between">
+                <span class="text-2xl">👨‍👩‍👧</span>
+                <span class="text-xs font-extrabold text-[#5B7CFA] group-hover:translate-x-1 transition">Tap to Proceed →</span>
+              </div>
+              <h3 class="font-extrabold text-[#1E2229] text-base">Parent / Guardian</h3>
+              <p class="text-xs text-[#5A6275] leading-relaxed">Full parent oversight for fee ledger, mentor notes & cohort analytics alongside separate student login.</p>
+            </button>
+
+            <button type="button" onclick="oneTouchSelectManager('SELF')"
+              class="text-left p-6 rounded-2xl border-2 border-[#E5E5E5] hover:border-[#F59E0B] bg-[#FAF8F6] active:scale-[0.99] transition space-y-2 group">
+              <div class="flex items-center justify-between">
+                <span class="text-2xl">🎓</span>
+                <span class="text-xs font-extrabold text-[#F59E0B] group-hover:translate-x-1 transition">Tap to Proceed →</span>
+              </div>
+              <h3 class="font-extrabold text-[#1E2229] text-base">Student Managing Myself</h3>
+              <p class="text-xs text-[#5A6275] leading-relaxed">Single student PIN with direct access to all academic, planning & fee sections.</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 2: PROFILE, CONTACTS & ROLE-BASED PIN -->
+        <div id="obStep2" class="hidden step-transition space-y-5">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-[#F59E0B]">Question 2</span>
+            <h2 class="text-xl font-black text-[#24431B] mt-1">Student Profile, Contacts & PIN</h2>
+            <p class="text-xs text-[#5A6275] mt-1">Use Google 1-click auto-fill or enter details manually.</p>
+          </div>
+
+          <div id="googleAutoBox" class="p-3.5 rounded-xl border border-[#E5E5E5] bg-[#FAF8F6] flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-full bg-white border border-[#E5E5E5] flex items-center justify-center font-extrabold text-[#5B7CFA] text-sm">G</div>
+              <div>
+                <p class="text-xs font-bold text-[#1E2229]">1-Click Google Auto-Fill</p>
+                <p class="text-[11px] text-[#5A6275]">Auto-populates student name & primary email</p>
+              </div>
+            </div>
+            <button type="button" onclick="simulateGoogleAutofill()" class="px-3.5 py-2 rounded-lg bg-white border border-[#E5E5E5] hover:bg-slate-50 text-xs font-bold text-[#1E2229] transition">
+              Continue with Google
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-[#5A6275] mb-1">Student Full Name *</label>
+              <input id="obStudentName" type="text" required placeholder="e.g. Aarav Sharma" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E5E5] bg-[#FAF8F6] focus:ring-2 focus:ring-[#F59E0B] focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block font-bold text-[#5A6275] mb-1">Student WhatsApp Number *</label>
+              <div class="flex">
+                <span class="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-[#E5E5E5] bg-[#FAF8F6] text-[#5A6275] font-semibold">+91</span>
+                <input id="obStudentWa" type="tel" required placeholder="98765 43210" class="w-full px-3.5 py-2.5 rounded-r-xl border border-[#E5E5E5] bg-[#FAF8F6] focus:ring-2 focus:ring-[#F59E0B] focus:outline-none" />
+              </div>
+            </div>
+
+            <div id="parentWaFieldWrap">
+              <label class="block font-bold text-[#5A6275] mb-1">Parent WhatsApp Number *</label>
+              <div class="flex">
+                <span class="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-[#E5E5E5] bg-[#FAF8F6] text-[#5A6275] font-semibold">+91</span>
+                <input id="obParentWa" type="tel" placeholder="98765 00000" class="w-full px-3.5 py-2.5 rounded-r-xl border border-[#E5E5E5] bg-[#FAF8F6] focus:ring-2 focus:ring-[#F59E0B] focus:outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-bold text-[#5A6275] mb-1">Student Email ID *</label>
+              <input id="obStudentEmail" type="email" required placeholder="student@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E5E5] bg-[#FAF8F6] focus:ring-2 focus:ring-[#F59E0B] focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block font-bold text-[#5A6275] mb-1">Parent / Secondary Email ID</label>
+              <input id="obParentEmail" type="email" placeholder="parent@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E5E5] bg-[#FAF8F6] focus:ring-2 focus:ring-[#F59E0B] focus:outline-none" />
+            </div>
+          </div>
+
+          <div id="pinSetupGrid" class="p-4 rounded-xl bg-[#FAF8F6] border border-[#E5E5E5] grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div>
+              <label class="block font-bold text-[#1E2229] mb-1">Create Student PIN (4 Digits) *</label>
+              <input id="obStudentPin" type="text" maxlength="4" value="2026" class="w-full px-3.5 py-2 rounded-lg border border-[#E5E5E5] font-mono font-bold tracking-widest bg-white" />
+            </div>
+            <div id="parentPinFieldWrap">
+              <label class="block font-bold text-[#1E2229] mb-1">Create Parent PIN (4 Digits) *</label>
+              <input id="obParentPin" type="text" maxlength="4" value="9999" class="w-full px-3.5 py-2 rounded-lg border border-[#E5E5E5] font-mono font-bold tracking-widest bg-white" />
+            </div>
+          </div>
+
+          <div class="pt-2 flex justify-end">
+            <button onclick="goToOnboardStep(3)" class="px-6 py-3 rounded-xl bg-[#5B7CFA] hover:opacity-90 text-white font-bold text-xs transition">
+              Continue to Target Exams →
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 3: TARGET EXAMS -->
+        <div id="obStep3" class="hidden step-transition space-y-5">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-[#F59E0B]">Question 3</span>
+            <h2 class="text-xl font-black text-[#24431B] mt-1">Which exams are you targeting?</h2>
+            <p class="text-xs text-[#5A6275] mt-1">Select multiple exams to activate multi-exam readiness tracking.</p>
+          </div>
+
+          <div class="p-3 rounded-xl border-2 border-[#5B7CFA]/40 bg-[#FAF8F6] min-h-[52px] flex flex-wrap items-center gap-2">
+            <div id="selectedExamsChips" class="flex flex-wrap gap-1.5"></div>
+            <input id="examTypeInput" type="text" oninput="filterExamOptions()" onkeydown="handleExamCustomEnter(event)"
+              placeholder="Type exam name (e.g. JEE, IB, IOQM)..."
+              class="flex-1 min-w-[180px] bg-transparent text-xs font-medium focus:outline-none py-1 px-1" />
+          </div>
+
+          <div>
+            <p class="text-[11px] font-bold uppercase text-[#5A6275] mb-2">Core Focus Tracks</p>
+            <div id="coreExamPills" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div>
+            <p class="text-[11px] font-bold uppercase text-[#5A6275] mb-2">Boards & Olympiads</p>
+            <div id="otherExamPills" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div class="pt-2 flex justify-end">
+            <button onclick="goToOnboardStep(4)" class="px-6 py-3 rounded-xl bg-[#5B7CFA] hover:opacity-90 text-white font-bold text-xs transition">
+              Continue to Class & Stage →
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 4: CLASS & STAGE GATE -->
+        <div id="obStep4" class="hidden step-transition space-y-5">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-[#F59E0B]">Question 4</span>
+            <h2 class="text-xl font-black text-[#24431B] mt-1">Current Class & Preparation Stage</h2>
+            <p class="text-xs text-[#5A6275] mt-1">Configures your default workspace mode (Learning vs. Revision).</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-[#5A6275] mb-2">Select Current Class</label>
+            <div id="classSelectorGrid" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-[#5A6275] mb-2">Which stage are you in right now?</label>
+            <div id="stageOptionsContainer" class="space-y-2.5"></div>
+          </div>
+
+          <div class="pt-2 flex justify-end">
+            <button onclick="startSubjectBySubjectStep5()" class="px-6 py-3 rounded-xl bg-[#5B7CFA] hover:opacity-90 text-white font-bold text-xs transition">
+              Continue to Subject Baseline →
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 5: SUBJECT-BY-SUBJECT SEQUENTIAL CHAPTER MARKING -->
+        <div id="obStep5" class="hidden step-transition space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span id="step5SubjectBadge" class="text-xs font-extrabold uppercase tracking-wider text-[#F59E0B]">Subject 1 of 3 • Physics</span>
+              <h2 id="step5SubjectTitle" class="text-xl font-black text-[#24431B] mt-0.5">Rate Initial Physics Chapters</h2>
+              <p class="text-xs text-[#5A6275] mt-0.5">Tap <b>Strong</b>, <b>Weak</b>, or <b>In Progress</b>. Marked chapters vanish automatically.</p>
+            </div>
+            <div id="step5SubjectStepper" class="flex items-center gap-1.5"></div>
+          </div>
+
+          <div id="singleSubjectCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+          <div class="pt-3 border-t border-[#E5E5E5] flex items-center justify-between">
+            <span class="text-[11px] text-[#5A6275]">Modify chapters & subtopics anytime from your homepage.</span>
+            <button id="step5NextSubjectBtn" onclick="advanceStep5Subject()" class="px-6 py-3 rounded-xl bg-[#5B7CFA] hover:opacity-90 text-white font-bold text-xs transition">
+              Next Subject: Chemistry →
+            </button>
+          </div>
+        </div>
+
+        <!-- COMPLETION SCREEN -->
+        <div id="obStepDone" class="hidden step-transition text-center py-4 space-y-5">
+          <div class="w-14 h-14 rounded-2xl bg-[#2BA88C]/15 text-[#2BA88C] flex items-center justify-center text-2xl font-black mx-auto">✓</div>
+          <div>
+            <h2 class="text-2xl font-black text-[#24431B]">Onboarding Complete!</h2>
+            <p class="text-xs text-[#5A6275] mt-1">Your natural Student ID and workspace are ready.</p>
+          </div>
+
+          <div class="max-w-md mx-auto bg-[#FAF8F6] border border-[#E5E5E5] rounded-2xl p-5 text-left space-y-3">
+            <div class="flex justify-between items-center border-b border-[#E5E5E5] pb-2.5">
+              <span class="text-xs text-[#5A6275]">Your Student ID</span>
+              <span id="doneStudentId" class="font-mono font-extrabold text-base text-[#5B7CFA]">Aarav_01</span>
+            </div>
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-[#5A6275]">Account Manager</span>
+              <span id="doneMgrBadge" class="font-bold text-[#2BA88C]">PARENT</span>
+            </div>
+            <div class="flex justify-between items-center text-xs">
+              <span class="text-[#5A6275]">Security PIN(s)</span>
+              <span id="donePinsBadge" class="font-mono font-bold text-[#1E2229]">2026</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-3 pt-2">
+            <button onclick="enterPortalFromOnboarding('STUDENT')" class="px-6 py-3 rounded-xl bg-[#5B7CFA] hover:opacity-90 text-white font-bold text-xs">
+              Enter Student Portal →
+            </button>
+            <button id="enterParentDoneBtn" onclick="enterPortalFromOnboarding('PARENT')" class="px-6 py-3 rounded-xl bg-[#F59E0B] hover:opacity-90 text-white font-extrabold text-xs">
+              Enter Parent Portal →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 3: STUDENT / PARENT HOMEPAGE DASHBOARD                           -->
+  <!-- ===================================================================== -->
+  <section id="portalDashboardView" class="hidden flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-5 step-transition">
+
+    <!-- PARENT-ONLY (OR SELF-MANAGED) EXCLUSIVE PANEL -->
+    <div id="parentExclusivePanel" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="cream-card rounded-2xl border-l-4 border-l-[#2BA88C] p-4">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[10px] font-extrabold uppercase text-[#2BA88C]">Parent / Manager Ledger</span>
+          <span class="px-2 py-0.5 rounded bg-[#2BA88C]/10 text-[#2BA88C] text-[10px] font-bold">Paid ✓</span>
+        </div>
+        <h3 class="font-extrabold text-[#1E2229] text-sm">Fee & Billing Status</h3>
+        <p class="text-xs text-[#5A6275] mt-1">Term 2 Tuition & CBT Series cleared. Next due: <b class="text-[#1E2229]">15 Jan 2027</b>.</p>
+      </div>
+      <div class="cream-card rounded-2xl border-l-4 border-l-[#5B7CFA] p-4">
+        <span class="text-[10px] font-extrabold uppercase text-[#5B7CFA]">Mentor Note for Parent</span>
+        <h3 class="font-extrabold text-[#1E2229] text-sm mt-1">Weekly Academic Advisory</h3>
+        <p class="text-xs text-[#5A6275] mt-1">Strong command in Electrostatics & Electrochemistry. Prioritize Thermodynamics & Definite Integration subtopics.</p>
+      </div>
+      <div class="cream-card rounded-2xl border-l-4 border-l-[#F59E0B] p-4">
+        <span class="text-[10px] font-extrabold uppercase text-[#F59E0B]">Cohort Positioning</span>
+        <h3 class="font-extrabold text-[#1E2229] text-sm mt-1">Batch Percentile & Projected Band</h3>
+        <p class="text-xs text-[#5A6275] mt-1">Standing: <b class="text-[#A855B8]">94.2 %ile</b> • Band: <b class="text-[#1E2229]">98.0 – 99.2 %ile</b></p>
+      </div>
+    </div>
+
+    <!-- 1. OPTION 1B: EXPANDABLE / COMPRESSIBLE EXAM-WISE MILESTONE BAR -->
+    <div class="master-banner rounded-2xl px-4 py-3 border-l-4 border-l-[#F59E0B]">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Multi-Exam Button Selector -->
+        <div class="flex items-center gap-1.5" id="multiExamSelectorPills"></div>
+
+        <!-- Live % Blinker + Left-to-Right Expandable/Compressible Segmented Milestone Bar -->
+        <div class="flex-1 min-w-[260px] flex items-center gap-3">
+          <div class="flex items-center gap-1.5 shrink-0 bg-[#FAF8F6] px-3 py-1 rounded-xl border border-[#E5E5E5]">
+            <span class="w-2 h-2 rounded-full bg-[#F59E0B] live-blinker"></span>
+            <span id="examReadinessLivePct" class="text-base font-black text-[#1E2229] live-blinker">68.4%</span>
+          </div>
+
+          <div id="examMilestoneToggleBar" onclick="toggleExamBarExpand()"
+            class="flex-1 cursor-pointer bg-[#FAF8F6] hover:bg-slate-100 border border-[#E5E5E5] rounded-xl p-1.5 transition-all overflow-hidden">
+            <div id="examBarInnerContent" class="flex items-center justify-between gap-2 text-[11px]"></div>
+          </div>
+
+          <button onclick="toggleExamBarExpand()" title="Expand / Compress Milestone Stages"
+            class="shrink-0 w-7 h-7 rounded-lg bg-[#FAF8F6] hover:bg-slate-100 border border-[#E5E5E5] text-[#1E2229] font-black text-xs flex items-center justify-center transition">
+            <span id="examBarChevron">▸</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. SUBJECT-WISE HORIZONTAL STRENGTH GRAPH -->
+    <div class="cream-card rounded-2xl p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-sm font-black text-[#24431B] uppercase tracking-wide">Subject-Wise Strength Overview</h3>
+        <div class="flex items-center gap-3 text-[11px] font-semibold text-[#5A6275]">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#5CD1B8] inline-block"></span> Fully Strong</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#88A5F7] inline-block"></span> Partially Strong</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#FFC478] inline-block"></span> Weak</span>
+        </div>
+      </div>
+      <div id="horizontalSubjectBars" class="space-y-2.5"></div>
+    </div>
+
+    <!-- 3. REVISION-MODE ONLY DUAL ACTION QUEUES (AUTO-ROTATING CWT + MULTI-CHAPTER RECALL) -->
+    <div id="revisionQueuesSection" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <!-- Left: Auto-Rotating Serial CWT Queue -->
+      <div id="autoRotatingCwtCard" class="cream-card rounded-2xl p-5 flex flex-col justify-between"></div>
+
+      <!-- Right: Multi-Chapter Recall & Practice Paper -->
+      <div class="cream-card rounded-2xl p-5 border-t-4 border-t-[#F59E0B] flex flex-col justify-between space-y-3">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#F59E0B]">Multi-Chapter Recall & Mixed Practice</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FAF8F6] text-[#A855B8] border border-[#E5E5E5]">Complexity-Mapped</span>
+          </div>
+          <h3 class="text-sm font-black text-[#1E2229]">Cross-Chapter Recall & Exam-Bridge Test</h3>
+          <p class="text-xs text-[#5A6275] mt-0.5">Curated from your recent inputs & mentor assignments; question difficulty is internally mapped across your target exams.</p>
+
+          <div id="multiChapterPapersList" class="mt-3 space-y-2"></div>
+        </div>
+
+        <div class="pt-2 border-t border-[#E5E5E5] flex flex-wrap items-center justify-between gap-2">
+          <button onclick="openRecallRequestModal()" class="px-3.5 py-2 rounded-xl bg-[#FAF8F6] hover:bg-slate-100 border border-[#E5E5E5] text-[#1E2229] text-xs font-bold transition">
+            + Request Custom Chapter Mix
+          </button>
+          <button onclick="launchMultiChapterPaper()" class="px-4 py-2 rounded-xl bg-[#F59E0B] hover:opacity-90 text-white text-xs font-extrabold transition">
+            Launch Recall Paper →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. MODE-FILTERED WORKSPACE (LEARNING MODE CARDS VS. REVISION MODE COMPACT LEDGER) -->
+    <div id="activeModeWorkspace" class="cream-card rounded-2xl p-5 sm:p-6 space-y-4"></div>
+
+    <!-- 5. FOOTER: STRONG CHAPTERS BY EXAM & SUBJECT (GRADIENT BARS -> GREEN SIGNAL + CLICK-TO-POPUP) -->
+    <footer class="cream-card rounded-2xl p-6 space-y-4 border-t-4 border-t-[#2BA88C]">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E5E5] pb-3">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#F59E0B]">Mastery Ledger • Exam: <span id="footerExamLabel">JEE Main</span></span>
+          <h3 class="text-base font-black text-[#24431B]">Strong Chapters Matrix (Click Any Bar for Subtopic % Strength)</h3>
+        </div>
+        <div class="flex items-center gap-3 text-[11px] font-semibold text-[#5A6275]">
+          <span class="flex items-center gap-1.5"><span class="w-3 h-2 rounded bg-gradient-to-r from-[#88A5F7] to-[#FFC478] inline-block"></span> Building (&lt;80%)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-2 rounded bg-[#5CD1B8] inline-block"></span> Green Signal (≥80%)</span>
+        </div>
+      </div>
+
+      <div id="footerStrongChaptersTable" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </footer>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 4: ADMIN COHORT INTELLIGENCE DASHBOARD                           -->
+  <!-- ===================================================================== -->
+  <section id="adminView" class="hidden flex-1 max-w-7xl w-full mx-auto my-4 p-6 space-y-6 step-transition">
+    <div class="flex flex-wrap items-center justify-between gap-4 admin-navy-bar rounded-2xl p-6 shadow-sm">
+      <div>
+        <h2 class="text-xl font-black text-white">Admin Cohort Intelligence & Positioning</h2>
+        <p class="text-xs">Private Cohort Percentile, Simulated Rank Bands, Next Paper Generation Queue & Flagged Questions</p>
+      </div>
+      <div class="flex items-center gap-3 no-print">
+        <select id="adminStudentFilter" onchange="renderAdminStudentDetail()" class="px-3.5 py-2 rounded-xl border border-[#D9DDE8] text-xs font-bold bg-white text-[#161B2E]">
+          <option value="ALL">All Students (Cohort Overview)</option>
+        </select>
+        <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-[#F5A524] text-[#161B2E] text-xs font-extrabold hover:opacity-90">Print / Save PDF</button>
+      </div>
+    </div>
+
+    <!-- Next Paper / HW Generation Reminders Queue -->
+    <div class="cream-card rounded-2xl p-6 border-l-4 border-l-[#F59E0B]">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-[#1E2229]">Next Test / HW Paper Generation Reminders</h3>
+          <p class="text-xs text-[#5A6275]">Auto-triggered after student test completions (also emailed to smartprepbokaro@gmail.com)</p>
+        </div>
+        <span id="reminderCountBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-[#FAF8F6] border border-[#E5E5E5] text-[#F59E0B]">1 Pending</span>
+      </div>
+      <div id="paperRemindersList" class="space-y-3"></div>
+    </div>
+
+    <!-- Cohort Summary Table -->
+    <div class="cream-card rounded-2xl p-6">
+      <h3 class="text-base font-extrabold text-[#24431B] mb-3">Cohort Positioning Matrix (Admin Only)</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-[#FAF8F6] text-[#5A6275] border-b border-[#E5E5E5] uppercase">
+              <th class="p-3">Student</th>
+              <th class="p-3">Batch</th>
+              <th class="p-3">Target Tracks</th>
+              <th class="p-3">Readiness %</th>
+              <th class="p-3">Batch Percentile</th>
+              <th class="p-3">Simulated Rank Band</th>
+              <th class="p-3 no-print">Action</th>
+            </tr>
+          </thead>
+          <tbody id="adminCohortBody" class="divide-y divide-[#E5E5E5]"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Individual Student Deep-Dive Card -->
+    <div id="adminIndividualReportCard" class="hidden cream-card rounded-2xl border-2 border-[#5B7CFA] p-6 space-y-4"></div>
+
+    <!-- Flagged Questions Queue -->
+    <div class="cream-card rounded-2xl p-6">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-[#24431B]">Flagged Questions Alert Queue</h3>
+          <p class="text-xs text-[#5A6275]">Copy the Question ID into your Gemini Error Correction Branch and drop the patch JSON into CBT_Patches</p>
+        </div>
+        <span id="flagCountBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">1 Open</span>
+      </div>
+      <div id="flaggedQuestionsList" class="space-y-3"></div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: SUBTOPIC % STRENGTH POPUP                                    -->
+  <!-- ===================================================================== -->
+  <div id="subtopicStrengthModal" class="hidden fixed inset-0 bg-slate-950/60 flex items-center justify-center p-4 z-50">
+    <div class="cream-card rounded-2xl max-w-lg w-full p-6 border-t-4 border-t-[#2BA88C] space-y-4 step-transition">
+      <div class="flex items-center justify-between border-b border-[#E5E5E5] pb-3">
+        <div>
+          <span id="modalSubjBadge" class="text-[10px] font-extrabold uppercase text-[#5B7CFA]">PHYSICS • JEE MAIN</span>
+          <h3 id="modalChapterTitle" class="text-lg font-black text-[#1E2229]">Electrostatics</h3>
+        </div>
+        <button onclick="closeSubtopicModal()" class="w-8 h-8 rounded-lg bg-[#FAF8F6] hover:bg-slate-200 font-bold text-[#5A6275]">✕</button>
+      </div>
+      <div id="modalSubtopicBars" class="max-h-80 overflow-y-auto pr-1 space-y-3"></div>
+      <div class="pt-2 flex justify-end">
+        <button onclick="closeSubtopicModal()" class="px-5 py-2 rounded-xl bg-[#1E2229] text-white text-xs font-bold">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: FIXED SUBTOPIC QUESTION PRACTICE (LEARNING MODE)             -->
+  <!-- ===================================================================== -->
+  <div id="subtopicPracticeModal" class="hidden fixed inset-0 bg-slate-950/60 flex items-center justify-center p-4 z-50">
+    <div class="cream-card rounded-2xl max-w-lg w-full p-6 border-t-4 border-t-[#5B7CFA] space-y-4 step-transition">
+      <div class="flex items-center justify-between border-b border-[#E5E5E5] pb-3">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase text-[#F59E0B]">Learner Mode • Fixed Subtopic Drill (5 Questions)</span>
+          <h3 id="pracSubtopicTitle" class="text-base font-black text-[#1E2229]">Subtopic Drill</h3>
+        </div>
+        <button onclick="closePracticeModal()" class="w-8 h-8 rounded-lg bg-[#FAF8F6] hover:bg-slate-200 font-bold text-[#5A6275]">✕</button>
+      </div>
+      <div id="pracQuestionBody" class="space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: STUDENT MULTI-CHAPTER RECALL MIX REQUEST                     -->
+  <!-- ===================================================================== -->
+  <div id="recallRequestModal" class="hidden fixed inset-0 bg-slate-950/60 flex items-center justify-center p-4 z-50">
+    <div class="cream-card rounded-2xl max-w-md w-full p-6 border-t-4 border-t-[#F59E0B] space-y-4 step-transition">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-[#1E2229]">Request Multi-Chapter Recall Mix</h3>
+        <button onclick="closeRecallRequestModal()" class="text-[#5A6275] hover:text-[#1E2229] font-bold">✕</button>
+      </div>
+      <p class="text-xs text-[#5A6275]">Pick 2–4 chapters to combine into a recall test. Your mentor & engine map question complexity across your target exams.</p>
+      <div id="recallChapterCheckboxes" class="max-h-48 overflow-y-auto space-y-1.5 border border-[#E5E5E5] bg-[#FAF8F6] rounded-xl p-3 text-xs"></div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeRecallRequestModal()" class="px-4 py-2 rounded-xl border border-[#E5E5E5] text-xs font-semibold text-[#5A6275]">Cancel</button>
+        <button onclick="submitRecallMixRequest()" class="px-4 py-2 rounded-xl bg-[#F59E0B] text-white text-xs font-extrabold">Queue Recall Paper ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 5: NTA CBT EXAM INTERFACE                                        -->
+  <!-- ===================================================================== -->
+  <section id="cbtExamView" class="hidden flex-1 flex flex-col bg-white">
+    <div class="bg-[#FAF8F6] border-b border-[#E5E5E5] px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <span id="cbtMetaBadge" class="text-xs font-extrabold text-[#5B7CFA] uppercase"></span>
+        <h2 id="cbtTitle" class="text-base font-extrabold text-[#1E2229]"></h2>
+      </div>
+      <div class="flex items-center gap-4">
+        <span id="autoSaveIndicator" class="text-[11px] font-semibold text-[#2BA88C] bg-white px-2.5 py-1 rounded-md border border-[#2BA88C]/30">Saved Locally ✓</span>
+        <div class="bg-white text-[#1E2229] border border-[#E5E5E5] px-4 py-1.5 rounded-lg font-mono text-base font-black" id="cbtTimer">00:00</div>
+        <button id="submitExamBtn" onclick="submitCbtExam()" class="bg-[#2BA88C] hover:opacity-90 text-white font-bold text-xs px-5 py-2.5 rounded-lg transition">Submit Test</button>
+      </div>
+    </div>
+
+    <div class="flex-1 grid grid-cols-1 lg:grid-cols-4">
+      <div class="lg:col-span-3 p-6 flex flex-col justify-between border-r border-[#E5E5E5]">
+        <div>
+          <div class="flex items-center justify-between pb-3 mb-4 border-b border-[#E5E5E5]">
+            <span id="qNumberLabel" class="font-bold text-sm text-[#1E2229]">Question 1</span>
+            <div class="flex items-center gap-3">
+              <span id="qMarkingLabel" class="text-xs font-semibold text-[#5A6275]"></span>
+              <button onclick="flagCurrentQuestion()" class="text-xs text-[#F59E0B] bg-[#FAF8F6] hover:bg-amber-50 border border-[#E5E5E5] px-2.5 py-1 rounded-md font-bold">
+                ⚑ Flag Question
+              </button>
+            </div>
+          </div>
+          <div id="qStemHtml" class="text-sm leading-relaxed text-[#1E2229] mb-4"></div>
+          <div id="qSvgContainer" class="my-4 flex justify-center"></div>
+          <div id="qOptionsContainer" class="space-y-2.5 mt-4"></div>
+        </div>
+
+        <div class="pt-6 mt-6 border-t border-[#E5E5E5] flex flex-wrap items-center justify-between gap-3">
+          <div class="flex gap-2">
+            <button onclick="saveAndNext()" class="px-4 py-2 rounded-lg bg-[#2BA88C] hover:opacity-90 text-white text-xs font-bold">Save & Next</button>
+            <button onclick="markForReviewAndNext()" class="px-4 py-2 rounded-lg bg-[#A855B8] hover:opacity-90 text-white text-xs font-bold">Mark for Review & Next</button>
+            <button onclick="clearResponse()" class="px-4 py-2 rounded-lg bg-[#FAF8F6] border border-[#E5E5E5] hover:bg-slate-200 text-[#1E2229] text-xs font-semibold">Clear</button>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="navigateQuestion(-1)" class="px-3.5 py-2 rounded-lg border border-[#E5E5E5] text-xs font-semibold hover:bg-[#FAF8F6]">← Prev</button>
+            <button onclick="navigateQuestion(1)" class="px-3.5 py-2 rounded-lg border border-[#E5E5E5] text-xs font-semibold hover:bg-[#FAF8F6]">Next →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-5 bg-[#FAF8F6] flex flex-col justify-between">
+        <div>
+          <h4 class="text-xs font-extrabold uppercase text-[#5A6275] mb-3">Question Palette</h4>
+          <div id="cbtPaletteGrid" class="flex flex-wrap gap-2"></div>
+        </div>
+        <button onclick="exitCbtToDashboard()" class="mt-6 w-full py-2 rounded-lg bg-white border border-[#E5E5E5] text-xs font-bold text-[#1E2229] hover:bg-slate-100">
+          ← Back to Portal
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwFy-k97JJ2TeTys3Vafbwtdvq5kPEdXEczYP-irRy_6EA41RQO2q2IpuZqCcdMWe-s9w/exec";
+
+    let obStep = 1;
+    let primaryManager = "PARENT";
+    let selectedExams = ["JEE Main", "JEE Advanced"];
+    let selectedClass = "Class 12";
+    let selectedStageIdx = 0;
+    let step5SubjectIndex = 0;
+    let step5RatedIds = new Set();
+
+    // Dashboard State
+    let activeStudyMode = "LEARNING"; // "LEARNING" | "REVISION"
+    let activeExamTab = "JEE Main";
+    let examBarExpanded = false;
+    let cwtListExpanded = false;
+    let cwtRotationStep = 0;
+
+    const CORE_EXAMS = ["JEE Main", "JEE Advanced", "NEET UG"];
+    const OTHER_EXAMS = ["IB (DP / MYP)", "IGCSE", "Olympiad (NSEJS / NSEP / NSEC)", "Olympiad (IOQM / RMO)"];
+    const CLASSES = ["Class 8", "Class 9", "Class 10", "Class 11", "Class 12", "Dropper"];
+
+    const STAGES_SENIOR = [
+      { title: "Primary: Revision", secondary: "Secondary: Few topics left to learn", defaultMode: "REVISION" },
+      { title: "Primary: Learning", secondary: "Secondary: Parallel revision & personalised revision plan building", defaultMode: "LEARNING" }
+    ];
+
+    const STAGES_JUNIOR = [
+      { title: "Primary: Current Class", secondary: "Secondary: Initial exposure to Olympiad / Higher Class", defaultMode: "LEARNING" },
+      { title: "Primary: Revision", secondary: "Secondary: Current Class", defaultMode: "REVISION" },
+      { title: "Primary: Higher Class", secondary: "Secondary: Current Class + Revision", defaultMode: "LEARNING" }
+    ];
+
+    const EXAM_MILESTONE_DATA = {
+      "JEE Main": {
+        readinessPct: 68.4,
+        milestones: [
+          { code: "M1", pct: 35, label: "L1 NCERT Base", date: "Oct 15", done: true },
+          { code: "M2", pct: 65, label: "Main CWT Gate", date: "Nov 20", done: true },
+          { code: "M3", pct: 85, label: "99%ile Mock Peak", date: "Dec 28", done: false },
+          { code: "M4", pct: 100, label: "Jan Attempt Ready", date: "Jan 18", done: false }
+        ]
+      },
+      "JEE Advanced": {
+        readinessPct: 52.0,
+        milestones: [
+          { code: "M1", pct: 30, label: "Main Gate Cleared", date: "Nov 10", done: true },
+          { code: "M2", pct: 60, label: "APSP Part-V CWT", date: "Jan 15", done: false },
+          { code: "M3", pct: 80, label: "Multi-Concept L3", date: "Mar 20", done: false },
+          { code: "M4", pct: 100, label: "Top 2k AIR Peak", date: "May 10", done: false }
+        ]
+      },
+      "NEET UG": {
+        readinessPct: 74.0,
+        milestones: [
+          { code: "M1", pct: 40, label: "NCERT Line-by-Line", date: "Nov 01", done: true },
+          { code: "M2", pct: 70, label: "Speed Accuracy 180Q", date: "Jan 10", done: true },
+          { code: "M3", pct: 90, label: "680+ Full Mock", date: "Mar 25", done: false }
+        ]
+      }
+    };
+
+    let multiChapterRecallPapers = [
+      {
+        id: "MCR-01",
+        title: "Recall Mix #1: Electrostatics + Current Elec + GOC",
+        source: "Teacher Assigned",
+        complexityTag: "JEE Main → Adv Bridge (Level 2.5)",
+        exams: ["JEE Main", "JEE Advanced"]
+      },
+      {
+        id: "MCR-02",
+        title: "Recall Mix #2: Matrices + Definite Integration",
+        source: "Student Input + Auto-Mapped",
+        complexityTag: "JEE Main High-Yield (Level 2.0)",
+        exams: ["JEE Main"]
+      }
+    ];
+
+    let syllabusDB = [
+      // PHYSICS
+      {
+        id: "PHY-ELEC", subject: "Physics", chapter: "Electrostatics",
+        chapterMark: "STRONG", recommended: false, cwtCompleted: false, totalCatalogSubtopics: 24,
+        exams: ["JEE Main", "JEE Advanced", "NEET UG"],
+        subtopics: [
+          { name: "Coulomb's Law & Superposition", status: "STRONG", pct: 94 },
+          { name: "Electric Field & Flux (Gauss Law)", status: "STRONG", pct: 88 },
+          { name: "Electrostatic Potential & Dipole", status: "STRONG", pct: 91 }
+        ]
+      },
+      {
+        id: "PHY-CURR", subject: "Physics", chapter: "Current Electricity",
+        chapterMark: "STRONG", recommended: false, cwtCompleted: false, totalCatalogSubtopics: 22,
+        exams: ["JEE Main", "JEE Advanced", "NEET UG"],
+        subtopics: [
+          { name: "Drift Velocity & Ohm's Law", status: "STRONG", pct: 85 },
+          { name: "Kirchhoff's Laws & Wheatstone Bridge", status: "STRONG", pct: 82 },
+          { name: "Meter Bridge & Potentiometer", status: "STRONG", pct: 79 }
+        ]
+      },
+      {
+        id: "PHY-OPT", subject: "Physics", chapter: "Ray Optics",
+        chapterMark: "STRONG", recommended: false, cwtCompleted: false, totalCatalogSubtopics: 26,
+        exams: ["JEE Main", "NEET UG"],
+        subtopics: [
+          { name: "Spherical Mirrors & Refraction", status: "STRONG", pct: 76 },
+          { name: "Total Internal Reflection & Prisms", status: "STRONG", pct: 72 },
+          { name: "Lens Maker's Formula & Instruments", status: "STRONG", pct: 74 }
+        ]
+      },
+      {
+        id: "PHY-THERM", subject: "Physics", chapter: "Thermodynamics",
+        chapterMark: "IN_PROGRESS", recommended: true, cwtCompleted: false, totalCatalogSubtopics: 20,
+        exams: ["JEE Main", "JEE Advanced", "NEET UG"],
+        subtopics: [
+          { name: "First Law & Specific Heats", status: "STRONG", pct: 84 },
+          { name: "Adiabatic & Polytropic Processes", status: "WEAK", pct: 42 },
+          { name: "Carnot Engine & Second Law", status: "IN_PROGRESS", pct: 55 }
+        ]
+      },
+      {
+        id: "PHY-ROT", subject: "Physics", chapter: "Rotational Motion",
+        chapterMark: "WEAK", recommended: false, cwtCompleted: false, totalCatalogSubtopics: 28,
+        exams: ["JEE Main", "JEE Advanced"],
+        subtopics: [
+          { name: "Moment of Inertia & Parallel Axis", status: "WEAK", pct: 35 },
+          { name: "Torque & Angular Momentum", status: "WEAK", pct: 30 },
+          { name: "Pure Rolling on Inclined Plane", status: "WEAK", pct: 25 },
+          { name: "Instantaneous Axis of Rotation", status: "WEAK", pct: 20 }
+        ]
+      },
+      // CHEMISTRY
+      {
+        id: "CHM-ELEC", subject: "Chemistry", chapter: "Electrochemistry",
+        chapterMark: "STRONG", recommended: false, cwtCompleted: false, totalCatalogSubtopics: 21,
+        exams: ["JEE Main", "JEE Advanced", "NEET UG"],
+        subtopics: [
+          { name: "Galvanic Cells & Nernst Equation", status: "STRONG", pct: 90 },
+          { name: "Conductance & Kohlrausch's Law", status: "STRONG", pct: 86 },
+          { name: "Faraday's Laws of Electrolysis", status: "STRONG", pct: 89 }
+        ]
+      },
+      {
+        id: "CHM-COORD", subject: "Chemistry", chapter: "Coordination Compounds",
+        chapterMark: "STRONG", recommended: false, cwtCompleted: false, totalCatalogSubtopics: 23,
+        exams: ["JEE Main", "JEE Advanced", "NEET UG"],
+        subtopics: [
+          { name: "Werner's Theory & IUPAC Naming", status: "STRONG", pct: 82 },
+          { name: "Isomerism in Complexes", status: "STRONG", pct: 74 },
+          { name: "VBT & Crystal Field Theory (CFT)", status: "STRONG", pct: 71 }
+        ]
+      },
+      {
+        id: "CHM-KIN", subject: "Chemistry", chapter: "Chemical Kinetics",
+        chapterMark: "IN_PROGRESS", recommended: false, cwtCompleted: false, totalCatalogSubtopics: 18,
+        exams: ["JEE Main", "JEE Advanced", "NEET UG"],
+        subtopics: [
+          { name: "Rate Law & Order of Reaction", status: "STRONG", pct: 85 },
+          { name: "Arrhenius Equation & Activation Energy", status: "WEAK", pct: 46 }
+        ]
+      },
+      {
+        id: "CHM-GOC", subject: "Chemistry", chapter: "General Organic Chemistry",
+        chapterMark: "WEAK", recommended: true, cwtCompleted: false, totalCatalogSubtopics: 27,
+        exams: ["JEE Main", "JEE Advanced", "NEET UG"],
+        subtopics: [
+          { name: "Inductive, Resonance & Hyperconjugation", status: "WEAK", pct: 48 },
+          { name: "Carbocation & Carbanion Stability", status: "WEAK", pct: 40 },
+          { name: "Acidity, Basicity & Aromaticity", status: "WEAK", pct: 44 }
+        ]
+      },
+      // MATHEMATICS
+      {
+        id: "MAT-MATX", subject: "Mathematics", chapter: "Matrices & Determinants",
+        chapterMark: "STRONG", recommended: false, cwtCompleted: false, totalCatalogSubtopics: 19,
+        exams: ["JEE Main", "JEE Advanced"],
+        subtopics: [
+          { name: "Matrix Algebra & Adjoint/Inverse", status: "STRONG", pct: 96 },
+          { name: "Determinant Properties & Expansion", status: "STRONG", pct: 92 },
+          { name: "System of Linear Equations", status: "STRONG", pct: 94 }
+        ]
+      },
+      {
+        id: "MAT-CALC", subject: "Mathematics", chapter: "Definite Integration",
+        chapterMark: "IN_PROGRESS", recommended: true, cwtCompleted: false, totalCatalogSubtopics: 25,
+        exams: ["JEE Main", "JEE Advanced"],
+        subtopics: [
+          { name: "Fundamental Theorem & Substitution", status: "STRONG", pct: 82 },
+          { name: "King's & Queen's Properties", status: "STRONG", pct: 78 },
+          { name: "Leibniz Rule & Limit of a Sum", status: "WEAK", pct: 45 }
+        ]
+      },
+      {
+        id: "MAT-PROB", subject: "Mathematics", chapter: "Probability",
+        chapterMark: "WEAK", recommended: false, cwtCompleted: false, totalCatalogSubtopics: 21,
+        exams: ["JEE Main", "JEE Advanced"],
+        subtopics: [
+          { name: "Conditional Probability & Multiplication", status: "WEAK", pct: 38 },
+          { name: "Total Probability & Bayes' Theorem", status: "WEAK", pct: 34 },
+          { name: "Random Variables & Binomial Dist.", status: "WEAK", pct: 41 }
+        ]
+      }
+    ];
+
+    function classifyChapter(ch) {
+      const total = ch.subtopics.length;
+      const strongSub = ch.subtopics.filter(s => s.status === "STRONG").length;
+      if (ch.chapterMark === "STRONG" && strongSub === total) return "FULLY_STRONG";
+      if (strongSub > 0 || ch.chapterMark === "IN_PROGRESS") return "PARTIAL";
+      return "WEAK";
+    }
+
+    function getChapterAvgPct(ch) {
+      if (!ch.subtopics.length) return 0;
+      const sum = ch.subtopics.reduce((acc, s) => acc + (s.pct || (s.status === "STRONG" ? 85 : 40)), 0);
+      return Math.round(sum / ch.subtopics.length);
+    }
+
+    function showView(viewId) {
+      ["loginView", "onboardingView", "portalDashboardView", "adminView", "cbtExamView"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("hidden");
+      });
+      const target = document.getElementById(viewId);
+      if (target) target.classList.remove("hidden");
+
+      const modeSwitch = document.getElementById("topNavModeSwitch");
+      if (viewId === "portalDashboardView") {
+        modeSwitch.classList.remove("hidden");
+      } else {
+        modeSwitch.classList.add("hidden");
+      }
+    }
+
+    // =========================================================================
+    // VIEW 1: LOGIN
+    // =========================================================================
+    function setLoginRole(role) {
+      ["Student", "Parent", "Admin"].forEach(r => {
+        document.getElementById("roleTab" + r).className = "py-2 rounded-lg text-[#5A6275] hover:text-[#1E2229] transition";
+      });
+      const activeKey = role === "STUDENT" ? "Student" : role === "PARENT" ? "Parent" : "Admin";
+      document.getElementById("roleTab" + activeKey).className = "py-2 rounded-lg bg-white text-[#5B7CFA] shadow-xs transition";
+
+      if (role === "PARENT") {
+        document.getElementById("loginIdLabel").textContent = "Student ID or Parent Email";
+        document.getElementById("loginIdInput").value = "STU_SMERA";
+        document.getElementById("loginPinLabel").textContent = "Parent Security PIN";
+        document.getElementById("loginPinHint").textContent = "Demo Parent PIN: 9999";
+        document.getElementById("loginPinInput").value = "9999";
+      } else if (role === "ADMIN") {
+        document.getElementById("loginIdLabel").textContent = "Mentor / Admin ID";
+        document.getElementById("loginIdInput").value = "ADMIN_01";
+        document.getElementById("loginPinLabel").textContent = "Admin Security PIN";
+        document.getElementById("loginPinHint").textContent = "Demo Admin PIN: 1234";
+        document.getElementById("loginPinInput").value = "1234";
+      } else {
+        document.getElementById("loginIdLabel").textContent = "Student ID";
+        document.getElementById("loginIdInput").value = "STU_SMERA";
+        document.getElementById("loginPinLabel").textContent = "Student Security PIN";
+        document.getElementById("loginPinHint").textContent = "Demo Student PIN: 2026";
+        document.getElementById("loginPinInput").value = "2026";
+      }
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const userId = document.getElementById("loginIdInput").value.trim();
+      const pin = document.getElementById("loginPinInput").value.trim();
+      const errBox = document.getElementById("loginError");
+      const btn = document.getElementById("loginBtn");
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Connecting...";
+
+      try {
+        if (GAS_WEB_APP_URL && GAS_WEB_APP_URL.startsWith("https://script.google.com/")) {
+          const res = await fetch(GAS_WEB_APP_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "login", userId, pin })
+          });
+          const data = await res.json();
+          if (data.status === "ok") {
+            if (data.user.role === "ADMIN") {
+              openAdminOverview();
+            } else {
+              quickDemoLogin(pin === "9999" ? "PARENT" : "STUDENT");
+            }
+            return;
+          }
+        }
+      } catch (err) {
+        // Seamless fallback to offline demo mode
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Enter Portal →";
+      }
+
+      if (userId.toUpperCase().startsWith("ADMIN") || pin === "1234") {
+        openAdminOverview();
+      } else {
+        quickDemoLogin(pin === "9999" ? "PARENT" : "STUDENT");
+      }
+    }
+
+    // =========================================================================
+    // VIEW 2: 5-STEP CONVERSATIONAL ONBOARDING
+    // =========================================================================
+    function startOnboarding() {
+      showView("onboardingView");
+      goToOnboardStep(1);
+      renderExamSelectors();
+      renderClassAndStages();
+    }
+
+    function oneTouchSelectManager(mgr) {
+      primaryManager = mgr;
+      const isSelf = mgr === "SELF";
+      document.getElementById("parentWaFieldWrap").style.display = isSelf ? "none" : "block";
+      document.getElementById("parentPinFieldWrap").style.display = isSelf ? "none" : "block";
+      document.getElementById("pinSetupGrid").className = isSelf
+        ? "p-4 rounded-xl bg-[#FAF8F6] border border-[#E5E5E5] grid grid-cols-1 gap-4 text-xs"
+        : "p-4 rounded-xl bg-[#FAF8F6] border border-[#E5E5E5] grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs";
+      goToOnboardStep(2);
+    }
+
+    function goToOnboardStep(step) {
+      obStep = step;
+      [1, 2, 3, 4, 5].forEach(s => {
+        document.getElementById("obStep" + s).classList.add("hidden");
+        document.getElementById("prog" + s).className = s <= step ? "h-1.5 rounded-full bg-[#F59E0B] transition-all" : "h-1.5 rounded-full bg-[#E5E5E5] transition-all";
+      });
+      document.getElementById("obStepDone").classList.add("hidden");
+
+      const titles = [
+        "",
+        "Step 1 of 5 • Account Manager",
+        "Step 2 of 5 • Profile & PIN",
+        "Step 3 of 5 • Target Exams",
+        "Step 4 of 5 • Class & Stage",
+        "Step 5 of 5 • Subject-Wise Chapter Baseline"
+      ];
+      document.getElementById("onboardStepLabel").textContent = titles[step] || "Completed";
+      document.getElementById("onboardBackBtn").style.visibility = step === 1 ? "hidden" : "visible";
+      document.getElementById("obStep" + step).classList.remove("hidden");
+    }
+
+    function prevOnboardStep() {
+      if (obStep === 5 && step5SubjectIndex > 0) {
+        step5SubjectIndex--;
+        renderSingleSubjectStep5();
+        return;
+      }
+      if (obStep > 1) goToOnboardStep(obStep - 1);
+    }
+
+    function simulateGoogleAutofill() {
+      document.getElementById("obStudentName").value = "Aarav Sharma";
+      document.getElementById("obStudentEmail").value = "aarav.sharma@gmail.com";
+      document.getElementById("googleAutoBox").innerHTML = `
+        <div class="flex items-center gap-2.5 text-xs text-[#2BA88C] font-semibold">
+          <span class="w-6 h-6 rounded-full bg-[#2BA88C] text-white flex items-center justify-center font-bold">✓</span>
+          <span>Fetched from Google: <b>Aarav Sharma</b> (aarav.sharma@gmail.com)</span>
+        </div>
+      `;
+    }
+
+    function renderExamSelectors() {
+      const q = (document.getElementById("examTypeInput").value || "").toLowerCase();
+      document.getElementById("selectedExamsChips").innerHTML = selectedExams.map(ex => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#5B7CFA] text-white text-xs font-bold">
+          ${ex} <button type="button" onclick="toggleExam('${ex}')" class="hover:opacity-75">×</button>
+        </span>
+      `).join("");
+
+      const renderList = (list, elId) => {
+        document.getElementById(elId).innerHTML = list
+          .filter(ex => !q || ex.toLowerCase().includes(q))
+          .map(ex => {
+            const active = selectedExams.includes(ex);
+            return `<button type="button" onclick="toggleExam('${ex}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${active ? 'border-[#5B7CFA] bg-[#5B7CFA]/10 text-[#5B7CFA]' : 'border-[#E5E5E5] bg-white text-[#5A6275] hover:border-[#1E2229]'}">${active ? '✓ ' : '+ '}${ex}</button>`;
+          }).join("");
+      };
+      renderList(CORE_EXAMS, "coreExamPills");
+      renderList(OTHER_EXAMS, "otherExamPills");
+    }
+
+    function toggleExam(ex) {
+      if (selectedExams.includes(ex)) {
+        if (selectedExams.length > 1) selectedExams = selectedExams.filter(x => x !== ex);
+      } else {
+        selectedExams.push(ex);
+      }
+      renderExamSelectors();
+    }
+    function filterExamOptions() { renderExamSelectors(); }
+    function handleExamCustomEnter(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const val = e.target.value.trim();
+        if (val && !selectedExams.includes(val)) {
+          selectedExams.push(val);
+          e.target.value = "";
+          renderExamSelectors();
+        }
+      }
+    }
+
+    function renderClassAndStages() {
+      document.getElementById("classSelectorGrid").innerHTML = CLASSES.map(cls => {
+        const active = selectedClass === cls;
+        return `<button type="button" onclick="selectClass('${cls}')" class="py-2 px-2 rounded-xl text-xs font-bold border transition ${active ? 'border-[#5B7CFA] bg-[#5B7CFA] text-white' : 'border-[#E5E5E5] bg-white text-[#5A6275] hover:border-[#5B7CFA]'}">${cls}</button>`;
+      }).join("");
+
+      const isJunior = ["Class 8", "Class 9", "Class 10"].includes(selectedClass);
+      const stages = isJunior ? STAGES_JUNIOR : STAGES_SENIOR;
+      if (selectedStageIdx >= stages.length) selectedStageIdx = 0;
+
+      document.getElementById("stageOptionsContainer").innerHTML = stages.map((st, idx) => {
+        const active = selectedStageIdx === idx;
+        return `
+          <button type="button" onclick="selectStage(${idx})" class="w-full text-left p-4 rounded-xl border-2 transition flex items-center justify-between gap-3 ${active ? 'border-[#5B7CFA] bg-[#5B7CFA]/5' : 'border-[#E5E5E5] hover:border-[#5B7CFA]/50'}">
+            <div>
+              <div class="text-xs font-extrabold text-[#1E2229]">${st.title}</div>
+              <div class="text-[11px] text-[#5A6275] mt-0.5">${st.secondary}</div>
+            </div>
+            <span class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${active ? 'border-[#5B7CFA] bg-[#5B7CFA] text-white text-[10px]' : 'border-[#E5E5E5]'}">${active ? '✓' : ''}</span>
+          </button>
+        `;
+      }).join("");
+    }
+    function selectClass(cls) { selectedClass = cls; selectedStageIdx = 0; renderClassAndStages(); }
+    function selectStage(idx) { selectedStageIdx = idx; renderClassAndStages(); }
+
+    function startSubjectBySubjectStep5() {
+      step5SubjectIndex = 0;
+      step5RatedIds.clear();
+      goToOnboardStep(5);
+      renderSingleSubjectStep5();
+    }
+
+    function renderSingleSubjectStep5() {
+      const subjects = ["Physics", "Chemistry", "Mathematics"];
+      const currentSubj = subjects[step5SubjectIndex];
+
+      document.getElementById("step5SubjectBadge").textContent = `Subject ${step5SubjectIndex + 1} of ${subjects.length} • ${currentSubj}`;
+      document.getElementById("step5SubjectTitle").textContent = `Rate Initial ${currentSubj} Chapters`;
+
+      document.getElementById("step5SubjectStepper").innerHTML = subjects.map((s, idx) => `
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${idx === step5SubjectIndex ? 'bg-[#5B7CFA] text-white' : idx < step5SubjectIndex ? 'bg-[#2BA88C]/15 text-[#2BA88C]' : 'bg-[#FAF8F6] text-[#5A6275]'}">
+          ${idx < step5SubjectIndex ? '✓ ' : ''}${s}
+        </span>
+      `).join("");
+
+      const unrated = syllabusDB
+        .filter(c => c.subject === currentSubj && !step5RatedIds.has(c.id))
+        .slice(0, 6);
+
+      const grid = document.getElementById("singleSubjectCardsGrid");
+      grid.innerHTML = unrated.length ? unrated.map(ch => `
+        <div id="ob_card_${ch.id}" class="p-4 rounded-xl border border-[#E5E5E5] bg-[#FAF8F6] flex flex-col justify-between gap-3">
+          <div class="text-sm font-extrabold text-[#1E2229]">${ch.chapter}</div>
+          <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
+            <button type="button" onclick="markOnboardingChapter('${ch.id}', 'STRONG')" class="py-2 rounded-lg bg-[#2BA88C]/10 hover:bg-[#2BA88C] text-[#2BA88C] hover:text-white border border-[#2BA88C]/30 transition">Strong</button>
+            <button type="button" onclick="markOnboardingChapter('${ch.id}', 'WEAK')" class="py-2 rounded-lg bg-[#F59E0B]/10 hover:bg-[#F59E0B] text-[#F59E0B] hover:text-white border border-[#F59E0B]/30 transition">Weak</button>
+            <button type="button" onclick="markOnboardingChapter('${ch.id}', 'IN_PROGRESS')" class="py-2 rounded-lg bg-[#5B7CFA]/10 hover:bg-[#5B7CFA] text-[#5B7CFA] hover:text-white border border-[#5B7CFA]/30 transition">In Progress</button>
+          </div>
+        </div>
+      `).join("") : `
+        <div class="sm:col-span-2 py-8 text-center rounded-xl border border-dashed border-[#2BA88C] bg-[#2BA88C]/5 text-xs">
+          <p class="font-extrabold text-[#2BA88C]">${currentSubj} initial chapters rated ✓</p>
+        </div>
+      `;
+
+      const nextBtn = document.getElementById("step5NextSubjectBtn");
+      if (step5SubjectIndex < subjects.length - 1) {
+        nextBtn.textContent = `Next Subject: ${subjects[step5SubjectIndex + 1]} →`;
+        nextBtn.className = "px-6 py-3 rounded-xl bg-[#5B7CFA] hover:opacity-90 text-white font-bold text-xs transition";
+      } else {
+        nextBtn.textContent = "Complete Setup & Generate ID ✓";
+        nextBtn.className = "px-6 py-3 rounded-xl bg-[#2BA88C] hover:opacity-90 text-white font-bold text-xs transition";
+      }
+    }
+
+    function markOnboardingChapter(chId, status) {
+      step5RatedIds.add(chId);
+      const ch = syllabusDB.find(c => c.id === chId);
+      if (ch) {
+        ch.chapterMark = status;
+        if (status === "STRONG") ch.subtopics.forEach(s => { s.status = "STRONG"; s.pct = 85; });
+        if (status === "WEAK") ch.subtopics.forEach(s => { s.status = "WEAK"; s.pct = 35; });
+      }
+      const card = document.getElementById("ob_card_" + chId);
+      if (card) card.classList.add("chapter-vanish");
+      setTimeout(() => renderSingleSubjectStep5(), 190);
+    }
+
+    function advanceStep5Subject() {
+      if (step5SubjectIndex < 2) {
+        step5SubjectIndex++;
+        renderSingleSubjectStep5();
+      } else {
+        completeOnboarding();
+      }
+    }
+
+    function completeOnboarding() {
+      const rawName = (document.getElementById("obStudentName").value || "Aarav Sharma").trim();
+      const firstName = rawName.split(" ")[0].replace(/[^a-zA-Z]/g, "") || "Aarav";
+      const naturalId = `${firstName}_01`;
+      const sPin = document.getElementById("obStudentPin").value || "2026";
+      const pPin = document.getElementById("obParentPin").value || "9999";
+
+      document.getElementById("doneStudentId").textContent = naturalId;
+      document.getElementById("doneMgrBadge").textContent = primaryManager;
+      document.getElementById("donePinsBadge").textContent = primaryManager === "PARENT" ? `Student: ${sPin} • Parent: ${pPin}` : `Student PIN: ${sPin}`;
+      document.getElementById("enterParentDoneBtn").style.display = primaryManager === "PARENT" ? "inline-block" : "none";
+
+      [1, 2, 3, 4, 5].forEach(s => document.getElementById("obStep" + s).classList.add("hidden"));
+      document.getElementById("onboardStepLabel").textContent = "Completed";
+      document.getElementById("onboardBackBtn").style.visibility = "hidden";
+      document.getElementById("obStepDone").classList.remove("hidden");
+    }
+
+    function enterPortalFromOnboarding(role) {
+      const isJunior = ["Class 8", "Class 9", "Class 10"].includes(selectedClass);
+      const stObj = (isJunior ? STAGES_JUNIOR : STAGES_SENIOR)[selectedStageIdx];
+      activeStudyMode = stObj.defaultMode || "LEARNING";
+      activeExamTab = selectedExams[0] || "JEE Main";
+      quickDemoLogin(primaryManager === "SELF" ? "SELF" : role);
+    }
+
+    // =========================================================================
+    // VIEW 3: HOMEPAGE DASHBOARD
+    // =========================================================================
+    function quickDemoLogin(role) {
+      showView("portalDashboardView");
+      const parentPanel = document.getElementById("parentExclusivePanel");
+      if (role === "PARENT" || role === "SELF") parentPanel.classList.remove("hidden");
+      else parentPanel.classList.add("hidden");
+
+      if (!selectedExams.includes(activeExamTab)) activeExamTab = selectedExams[0] || "JEE Main";
+      setStudyMode(activeStudyMode);
+    }
+
+    function setStudyMode(mode) {
+      activeStudyMode = mode;
+
+      const btnLearn = document.getElementById("modeBtnLearning");
+      const btnRev = document.getElementById("modeBtnRevision");
+      const revQueues = document.getElementById("revisionQueuesSection");
+
+      if (mode === "LEARNING") {
+        btnLearn.className = "px-4 py-1.5 rounded-lg bg-[#6C8EF2] text-white shadow-xs transition flex items-center gap-1.5";
+        btnRev.className = "px-4 py-1.5 rounded-lg text-[#5A6275] hover:text-[#1E2229] transition flex items-center gap-1.5";
+        revQueues.classList.add("hidden");
+      } else {
+        btnRev.className = "px-4 py-1.5 rounded-lg bg-[#46BFA9] text-white shadow-xs transition flex items-center gap-1.5";
+        btnLearn.className = "px-4 py-1.5 rounded-lg text-[#5A6275] hover:text-[#1E2229] transition flex items-center gap-1.5";
+        revQueues.classList.remove("hidden");
+        renderAutoRotatingCwtQueue();
+        renderMultiChapterPapers();
+      }
+
+      renderExamMilestoneStrip();
+      renderHorizontalSubjectStrengthBars();
+      renderActiveModeWorkspace();
+      renderFooterStrongChaptersTable();
+    }
+
+    // OPTION 1B: EXPANDABLE / COMPRESSIBLE EXAM-WISE MILESTONE BAR
+    function renderExamMilestoneStrip() {
+      const examsToShow = selectedExams.length ? selectedExams : ["JEE Main", "JEE Advanced"];
+      document.getElementById("multiExamSelectorPills").innerHTML = examsToShow.map(ex => {
+        const active = activeExamTab === ex;
+        return `
+          <button onclick="activeExamTab='${ex}'; renderExamMilestoneStrip(); renderFooterStrongChaptersTable();"
+            class="px-3 py-1 rounded-lg text-xs font-extrabold transition ${active ? 'bg-[#FFB35C] text-[#1E2229] shadow-xs' : 'bg-[#FAF8F6] border border-[#E5E5E5] text-[#5A6275] hover:text-[#1E2229]'}">
+            ${ex}
+          </button>
+        `;
+      }).join("");
+
+      const data = EXAM_MILESTONE_DATA[activeExamTab] || EXAM_MILESTONE_DATA["JEE Main"];
+      document.getElementById("examReadinessLivePct").textContent = `${data.readinessPct}%`;
+      document.getElementById("examBarChevron").textContent = examBarExpanded ? "◂" : "▸";
+
+      const barContent = document.getElementById("examBarInnerContent");
+      if (!examBarExpanded) {
+        const nextM = data.milestones.find(m => !m.done) || data.milestones[data.milestones.length - 1];
+        barContent.innerHTML = `
+          <div class="flex-1 flex items-center gap-1 h-5 rounded-lg overflow-hidden bg-white border border-[#E5E5E5] p-0.5">
+            ${data.milestones.map(m => `
+              <div class="h-full flex-1 rounded flex items-center justify-center text-[10px] font-extrabold transition-all ${m.done ? 'bg-[#46BFA9] text-white' : m.code === nextM.code ? 'bg-[#6C8EF2] text-white' : 'bg-[#FAF8F6] text-[#5A6275]'}">
+                ${m.code} ${m.done ? '✓' : m.pct + '%'}
+              </div>
+            `).join("")}
+          </div>
+          <span class="hidden md:inline text-[11px] font-extrabold text-[#6C8EF2] shrink-0">Next: ${nextM.code} (${nextM.pct}%)</span>
+        `;
+      } else {
+        barContent.innerHTML = `
+          <div class="flex-1 flex flex-wrap items-center justify-between gap-2 px-1">
+            ${data.milestones.map((m, i) => `
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded text-[10px] font-extrabold ${m.done ? 'bg-[#46BFA9] text-white' : 'bg-[#6C8EF2] text-white'}">
+                  ${m.code}: ${m.label} (${m.pct}%) • ${m.date} ${m.done ? '✓' : ''}
+                </span>
+                ${i < data.milestones.length - 1 ? '<span class="text-[#5A6275]">→</span>' : ''}
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+    }
+
+    function toggleExamBarExpand() {
+      examBarExpanded = !examBarExpanded;
+      renderExamMilestoneStrip();
+    }
+
+    // HORIZONTAL SUBJECT-WISE STRENGTH GRAPH
+    function renderHorizontalSubjectStrengthBars() {
+      const subjects = [
+        { name: "Physics", color: "#3A47A8" },
+        { name: "Chemistry", color: "#0F9D8A" },
+        { name: "Mathematics", color: "#7C5CD6" }
+      ];
+      const container = document.getElementById("horizontalSubjectBars");
+
+      container.innerHTML = subjects.map(sObj => {
+        const subj = sObj.name;
+        const list = syllabusDB.filter(c => c.subject === subj);
+        const total = list.length || 1;
+        const strongCnt = list.filter(c => classifyChapter(c) === "FULLY_STRONG").length;
+        const partialCnt = list.filter(c => classifyChapter(c) === "PARTIAL").length;
+        const weakCnt = list.filter(c => classifyChapter(c) === "WEAK").length;
+
+        const strongPct = Math.round((strongCnt / total) * 100);
+        const partialPct = Math.round((partialCnt / total) * 100);
+        const weakPct = Math.max(0, 100 - strongPct - partialPct);
+
+        return `
+          <div class="flex items-center gap-3">
+            <div class="w-28 shrink-0 flex items-center gap-2 text-xs font-extrabold text-[#1E2229]">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${sObj.color}"></span>
+              <span>${subj}</span>
+            </div>
+            <div class="flex-1 h-7 rounded-xl bg-[#FAF8F6] border border-[#E5E5E5] overflow-hidden flex text-[11px] font-extrabold shadow-inner">
+              ${strongPct > 0 ? `<div style="width:${strongPct}%; background:var(--success); color:#FFFFFF;" class="flex items-center justify-center px-2 truncate transition-all">${strongPct}% Strong (${strongCnt}/${total})</div>` : ''}
+              ${partialPct > 0 ? `<div style="width:${partialPct}%; background:var(--primary); color:#FFFFFF;" class="flex items-center justify-center px-2 truncate transition-all">${partialPct}% Partial</div>` : ''}
+              ${weakPct > 0 ? `<div style="width:${weakPct}%; background:var(--warning); color:#1B1F3B;" class="flex items-center justify-center px-2 truncate transition-all">${weakPct}% Weak</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // AUTO-ROTATING SERIAL CWT QUEUE (REVISION MODE ONLY)
+    function renderAutoRotatingCwtQueue() {
+      const card = document.getElementById("autoRotatingCwtCard");
+      const subjects = [
+        { name: "Physics", color: "#3A47A8" },
+        { name: "Chemistry", color: "#0F9D8A" },
+        { name: "Mathematics", color: "#7C5CD6" }
+      ];
+      const container = document.getElementById("horizontalSubjectBars");
+
+      container.innerHTML = subjects.map(sObj => {
+        const subj = sObj.name;
+        const list = syllabusDB.filter(c => c.subject === subj);
+        const total = list.length || 1;
+        const strongCnt = list.filter(c => classifyChapter(c) === "FULLY_STRONG").length;
+        const partialCnt = list.filter(c => classifyChapter(c) === "PARTIAL").length;
+        const weakCnt = list.filter(c => classifyChapter(c) === "WEAK").length;
+
+        const strongPct = Math.round((strongCnt / total) * 100);
+        const partialPct = Math.round((partialCnt / total) * 100);
+        const weakPct = Math.max(0, 100 - strongPct - partialPct);
+
+        return `
+          <div class="flex items-center gap-3">
+            <div class="w-28 shrink-0 flex items-center gap-2 text-xs font-extrabold text-[#1E2229]">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${sObj.color}"></span>
+              <span>${subj}</span>
+            </div>
+            <div class="flex-1 h-7 rounded-xl bg-[#FAF8F6] border border-[#E5E5E5] overflow-hidden flex text-[11px] font-extrabold shadow-inner">
+              ${strongPct > 0 ? `<div style="width:${strongPct}%" class="bg-[#5CD1B8] text-[#083B32] flex items-center justify-center px-2 truncate transition-all">${strongPct}% Strong (${strongCnt}/${total})</div>` : ''}
+              ${partialPct > 0 ? `<div style="width:${partialPct}%" class="bg-[#88A5F7] text-[#112254] flex items-center justify-center px-2 truncate transition-all">${partialPct}% Partial</div>` : ''}
+              ${weakPct > 0 ? `<div style="width:${weakPct}%" class="bg-[#FFC478] text-[#452300] flex items-center justify-center px-2 truncate transition-all">${weakPct}% Weak</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // AUTO-ROTATING SERIAL CWT QUEUE (REVISION MODE ONLY)
+    function renderAutoRotatingCwtQueue() {
+      const card = document.getElementById("autoRotatingCwtCard");
+      const subjects = [
+        { name: "Physics", color: "#5B7CFA" },
+        { name: "Chemistry", color: "#2BA88C" },
+        { name: "Mathematics", color: "#A855B8" }
+      ];
+
+      const subjectsWithRemaining = subjects
+        .map(sObj => ({
+          subject: sObj.name,
+          color: sObj.color,
+          items: syllabusDB.filter(c => c.subject === sObj.name && classifyChapter(c) === "FULLY_STRONG" && !c.cwtCompleted)
+        }))
+        .filter(group => group.items.length > 0);
+
+      if (subjectsWithRemaining.length === 0) {
+        card.innerHTML = `
+          <div class="flex flex-col items-center justify-center text-center py-6 space-y-1.5">
+            <span class="px-3 py-1 rounded-full bg-[#2BA88C]/15 text-[#2BA88C] text-xs font-extrabold">All Unlocked CWTs Completed ✓</span>
+            <p class="text-xs text-[#5A6275]">Strengthen more chapters in Learning Mode to unlock fresh L1 CWT papers.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const activeGroup = subjectsWithRemaining[cwtRotationStep % subjectsWithRemaining.length];
+      const list = activeGroup.items;
+      const visibleItems = cwtListExpanded ? list : list.slice(0, 3);
+
+      card.innerHTML = `
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider" style="color:${activeGroup.color}">Auto-Rotating L1 CWT Queue</span>
+              <h3 class="text-sm font-black text-[#1E2229]">Active Subject: ${activeGroup.subject} (${list.length} CWT Left)</h3>
+            </div>
+            <div class="flex items-center gap-1">
+              ${subjectsWithRemaining.map((g, idx) => `
+                <button onclick="cwtRotationStep=${idx}; cwtListExpanded=false; renderAutoRotatingCwtQueue();"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${g.subject === activeGroup.subject ? 'text-white shadow-xs' : 'bg-[#FAF8F6] border border-[#E5E5E5] text-[#5A6275]'}"
+                  style="${g.subject === activeGroup.subject ? 'background:' + g.color : ''}">
+                  ${g.subject.slice(0, 3)} (${g.items.length})
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="space-y-2 mt-3">
+            ${visibleItems.map((ch, idx) => `
+              <div class="p-2.5 rounded-xl border border-[#E5E5E5] bg-[#FAF8F6] flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-6 h-6 rounded-lg text-white font-black text-xs flex items-center justify-center shrink-0" style="background:${activeGroup.color}">${idx + 1}</span>
+                  <div>
+                    <p class="text-xs font-extrabold text-[#1E2229]">${ch.chapter}</p>
+                    <p class="text-[10px] text-[#2BA88C] font-semibold">${activeGroup.subject} • L1 CWT Unlocked</p>
+                  </div>
+                </div>
+                <button onclick="completeCwtAndRotate('${ch.id}')"
+                  class="px-3 py-1.5 rounded-lg bg-[#2BA88C] hover:opacity-90 text-white text-[11px] font-bold transition shrink-0">
+                  Attempt / Done ✓
+                </button>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+
+        ${list.length > 3 ? `
+          <button onclick="cwtListExpanded = !cwtListExpanded; renderAutoRotatingCwtQueue();"
+            class="mt-3 w-full py-2 rounded-xl border border-[#E5E5E5] bg-[#FAF8F6] hover:bg-slate-100 text-xs font-bold text-[#5B7CFA] transition">
+            ${cwtListExpanded ? 'Show Top 3 Only ▴' : `Expand Full ${activeGroup.subject} CWT List (${list.length}) ▾`}
+          </button>
+        ` : ''}
+      `;
+    }
+
+    function completeCwtAndRotate(chId) {
+      const ch = syllabusDB.find(c => c.id === chId);
+      if (ch) ch.cwtCompleted = true;
+      cwtRotationStep++;
+      cwtListExpanded = false;
+      renderAutoRotatingCwtQueue();
+    }
+
+    // MULTI-CHAPTER RECALL & PRACTICE PAPER LIST (REVISION MODE ONLY)
+    function renderMultiChapterPapers() {
+      const el = document.getElementById("multiChapterPapersList");
+      el.innerHTML = multiChapterRecallPapers.map(p => `
+        <div class="p-2.5 rounded-xl bg-[#FAF8F6] border border-[#E5E5E5] flex items-center justify-between gap-2 text-xs">
+          <div>
+            <div class="font-extrabold text-[#1E2229]">${p.title}</div>
+            <div class="text-[10px] text-[#5A6275]">${p.source} • <span class="text-[#A855B8] font-semibold">${p.complexityTag}</span></div>
+          </div>
+          <button onclick="launchMultiChapterPaper('${p.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-[#E5E5E5] text-[#5B7CFA] hover:bg-slate-50 font-bold text-[11px] shrink-0">
+            Start →
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function openRecallRequestModal() {
+      const box = document.getElementById("recallChapterCheckboxes");
+      box.innerHTML = syllabusDB.map(ch => `
+        <label class="flex items-center justify-between p-2 rounded-lg hover:bg-white cursor-pointer">
+          <div class="flex items-center gap-2">
+            <input type="checkbox" value="${ch.chapter}" class="recall-ch-cb rounded text-[#5B7CFA]" />
+            <span class="font-bold text-[#1E2229]">${ch.chapter}</span>
+          </div>
+          <span class="text-[10px] font-semibold text-[#5A6275]">${ch.subject}</span>
+        </label>
+      `).join("");
+      document.getElementById("recallRequestModal").classList.remove("hidden");
+    }
+
+    function closeRecallRequestModal() { document.getElementById("recallRequestModal").classList.add("hidden"); }
+
+    function submitRecallMixRequest() {
+      const checked = Array.from(document.querySelectorAll(".recall-ch-cb:checked")).map(el => el.value);
+      if (checked.length < 2) return;
+      multiChapterRecallPapers.unshift({
+        id: "MCR-" + Date.now(),
+        title: `Custom Recall Mix: ${checked.slice(0, 3).join(" + ")}${checked.length > 3 ? " +" : ""}`,
+        source: "Student Request + Teacher Complexity Map",
+        complexityTag: `${selectedExams.join(" & ")} Mapped`,
+        exams: selectedExams
+      });
+      closeRecallRequestModal();
+      renderMultiChapterPapers();
+    }
+
+    // 4. ACTIVE MODE WORKSPACE
+    function renderActiveModeWorkspace() {
+      const container = document.getElementById("activeModeWorkspace");
+
+      if (activeStudyMode === "LEARNING") {
+        const learningChapters = syllabusDB
+          .filter(c => {
+            const cls = classifyChapter(c);
+            return cls === "WEAK" || cls === "PARTIAL";
+          })
+          .map(c => ({
+            ...c,
+            unmasteredCount: c.subtopics.filter(s => s.status !== "STRONG").length
+          }))
+          .sort((a, b) => {
+            if (a.recommended !== b.recommended) return a.recommended ? -1 : 1;
+            return a.unmasteredCount - b.unmasteredCount;
+          });
+
+        container.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E5E5E5]">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#5B7CFA]">Learning Mode Workspace</span>
+              <h3 class="text-base font-black text-[#24431B]">Priority Chapters to Learn (Recommended &amp; Quick-Win First)</h3>
+              <p class="text-xs text-[#5A6275]">Mark subtopics <b>Strong</b> (vanishes immediately) or tap <b>Practice</b> to solve the fixed subtopic question set.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${learningChapters.map((ch, idx) => {
+              const remainingSubtopics = ch.subtopics
+                .map((s, originalIdx) => ({ ...s, originalIdx }))
+                .filter(s => s.status !== "STRONG");
+
+              return `
+                <div class="p-4 rounded-2xl border ${ch.recommended ? 'border-[#F59E0B] bg-[#FAF8F6]' : 'border-[#E5E5E5] bg-[#FAF8F6]'} space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="flex items-center gap-1.5">
+                        <span class="w-5 h-5 rounded-md bg-[#1E2229] text-white text-[10px] font-black flex items-center justify-center">${idx + 1}</span>
+                        <span class="text-[10px] font-extrabold uppercase text-[#5A6275]">${ch.subject}</span>
+                        ${ch.recommended ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#F59E0B] text-white">★ Recommended</span>` : ''}
+                      </div>
+                      <h4 class="text-sm font-black text-[#1E2229] mt-1">${ch.chapter}</h4>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-white border border-[#E5E5E5] text-[#F59E0B] text-[10px] font-extrabold shrink-0">
+                      ${remainingSubtopics.length} Subtopic(s) Left
+                    </span>
+                  </div>
+
+                  <div class="space-y-2">
+                    ${remainingSubtopics.map(st => `
+                      <div id="learn_sub_${ch.id}_${st.originalIdx}" class="p-2.5 rounded-xl bg-white border border-[#E5E5E5] flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span class="font-bold text-[#1E2229] flex-1 min-w-[140px]">${st.name}</span>
+                        <div class="flex items-center gap-1 text-[10px] font-extrabold">
+                          <button onclick="openSubtopicPractice('${ch.id}', ${st.originalIdx})"
+                            class="px-2.5 py-1 rounded-lg bg-[#3B9AE1] hover:opacity-90 text-white transition">
+                            Practice (5 Qs)
+                          </button>
+                          <button onclick="markLearnerSubtopicStrong('${ch.id}', ${st.originalIdx})"
+                            class="px-2 py-1 rounded-lg bg-[#2BA88C]/10 hover:bg-[#2BA88C] text-[#2BA88C] hover:text-white border border-[#2BA88C]/30 transition">
+                            Strong ✓
+                          </button>
+                          <button onclick="setSubtopicSimple('${ch.id}', ${st.originalIdx}, 'WEAK')"
+                            class="px-2 py-1 rounded-lg ${st.status === 'WEAK' ? 'bg-[#F59E0B] text-white' : 'bg-[#FAF8F6] text-[#5A6275]'}">
+                            Weak
+                          </button>
+                        </div>
+                      </div>
+                    `).join("")}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      } else {
+        // REVISION MODE: COMPACT CHAPTER LEDGER ONLY
+        const revisionChapters = syllabusDB.filter(c => {
+          const cls = classifyChapter(c);
+          return cls === "FULLY_STRONG" || cls === "PARTIAL";
+        });
+
+        container.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E5E5E5]">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#2BA88C]">Revision Mode Chapter Ledger</span>
+              <h3 class="text-base font-black text-[#24431B]">Active Revision Chapters (Fully Strong &amp; Partially Strong)</h3>
+              <p class="text-xs text-[#5A6275]">Compact chapter-level ledger auto-synced from solved CWT &amp; recall papers. Click any row to inspect all ~25 subtopics.</p>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-[#FAF8F6] text-[#5A6275] border-b border-[#E5E5E5] uppercase text-[11px]">
+                  <th class="p-3">#</th>
+                  <th class="p-3">Subject</th>
+                  <th class="p-3">Chapter</th>
+                  <th class="p-3">Revision State</th>
+                  <th class="p-3">Subtopics Coverage</th>
+                  <th class="p-3">Auto Mastery %</th>
+                  <th class="p-3 text-right">Subtopic Drill</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#E5E5E5]">
+                ${revisionChapters.map((ch, idx) => {
+                  const cls = classifyChapter(ch);
+                  const avgPct = getChapterAvgPct(ch);
+                  const isGreen = avgPct >= 80;
+                  const totalSub = ch.totalCatalogSubtopics || ch.subtopics.length;
+                  const strongSubEst = cls === "FULLY_STRONG" ? totalSub : Math.round((avgPct / 100) * totalSub);
+
+                  return `
+                    <tr onclick="openFooterChapterPopup('${ch.id}')" class="hover:bg-[#FAF8F6] cursor-pointer transition">
+                      <td class="p-3 font-extrabold text-[#5A6275]">${idx + 1}</td>
+                      <td class="p-3 font-bold text-[#1E2229]">${ch.subject}</td>
+                      <td class="p-3 font-black text-[#1E2229]">${ch.chapter}</td>
+                      <td class="p-3">
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${cls === 'FULLY_STRONG' ? 'bg-[#2BA88C]/15 text-[#2BA88C]' : 'bg-[#5B7CFA]/15 text-[#5B7CFA]'}">
+                          ${cls === 'FULLY_STRONG' ? 'Fully Strong' : 'Partially Strong'}
+                        </span>
+                      </td>
+                      <td class="p-3 font-semibold text-[#5A6275]">${strongSubEst} / ${totalSub} Subtopics</td>
+                      <td class="p-3">
+                        <div class="flex items-center gap-2">
+                          <div class="w-24 h-2 rounded-full bg-[#FAF8F6] border border-[#E5E5E5] overflow-hidden">
+                            <div style="width:${avgPct}%" class="h-full rounded-full ${isGreen ? 'bg-[#5CD1B8]' : 'bg-gradient-to-r from-[#88A5F7] to-[#FFC478]'}"></div>
+                          </div>
+                          <span class="font-black ${isGreen ? 'text-[#2BA88C]' : 'text-[#5B7CFA]'}">${avgPct}%</span>
+                        </div>
+                      </td>
+                      <td class="p-3 text-right">
+                        <span class="px-2.5 py-1 rounded-lg bg-[#FAF8F6] border border-[#E5E5E5] hover:bg-[#5B7CFA] hover:text-white text-[#1E2229] font-bold text-[11px] transition">
+                          View (${totalSub}) ↗
+                        </span>
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+    }
+
+    function markLearnerSubtopicStrong(chId, subIdx) {
+      const ch = syllabusDB.find(c => c.id === chId);
+      if (!ch) return;
+      const rowEl = document.getElementById(`learn_sub_${chId}_${subIdx}`);
+      if (rowEl) rowEl.classList.add("chapter-vanish");
+
+      setTimeout(() => {
+        ch.subtopics[subIdx].status = "STRONG";
+        ch.subtopics[subIdx].pct = 86;
+        if (ch.subtopics.every(s => s.status === "STRONG")) {
+          ch.chapterMark = "STRONG";
+        } else {
+          ch.chapterMark = "IN_PROGRESS";
+        }
+        renderHorizontalSubjectStrengthBars();
+        renderActiveModeWorkspace();
+        renderFooterStrongChaptersTable();
+      }, 190);
+    }
+
+    function setSubtopicSimple(chId, subIdx, status) {
+      const ch = syllabusDB.find(c => c.id === chId);
+      if (!ch) return;
+      ch.subtopics[subIdx].status = status;
+      ch.subtopics[subIdx].pct = status === "WEAK" ? 38 : 55;
+      renderHorizontalSubjectStrengthBars();
+      renderActiveModeWorkspace();
+    }
+
+    function openSubtopicPractice(chId, subIdx) {
+      const ch = syllabusDB.find(c => c.id === chId);
+      if (!ch) return;
+      const st = ch.subtopics[subIdx];
+      document.getElementById("pracSubtopicTitle").textContent = `${ch.chapter} — ${st.name}`;
+      document.getElementById("pracQuestionBody").innerHTML = `
+        <div class="p-3.5 rounded-xl bg-[#FAF8F6] border border-[#E5E5E5] space-y-2">
+          <div class="font-bold text-[#1E2229]">Q1 of 5 (Concept Check — ${st.name}):</div>
+          <p class="text-[#5A6275] leading-relaxed">A system undergoes a quasi-static process in <b class="text-[#1E2229]">${st.name}</b> where the state variable doubles under constant external constraint. Determine the net work ratio.</p>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button onclick="this.classList.add('bg-[#2BA88C]','text-white')" class="p-2 rounded-lg border border-[#E5E5E5] bg-white font-bold text-left">A) $1 : 2$</button>
+            <button onclick="this.classList.add('bg-[#F59E0B]','text-white')" class="p-2 rounded-lg border border-[#E5E5E5] bg-white font-bold text-left">B) $2 : 1$</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <span class="text-[11px] text-[#5A6275]">Completing all 5 fixed questions updates your subtopic telemetry.</span>
+          <button onclick="completeFixedSubtopicPractice('${chId}', ${subIdx})" class="px-4 py-2 rounded-xl bg-[#2BA88C] hover:opacity-90 text-white font-extrabold">
+            Finish 5-Question Set ✓
+          </button>
+        </div>
+      `;
+      document.getElementById("subtopicPracticeModal").classList.remove("hidden");
+    }
+
+    function closePracticeModal() { document.getElementById("subtopicPracticeModal").classList.add("hidden"); }
+
+    function completeFixedSubtopicPractice(chId, subIdx) {
+      closePracticeModal();
+      markLearnerSubtopicStrong(chId, subIdx);
+    }
+
+    // 5. FOOTER: STRONG CHAPTERS BY EXAM & SUBJECT
+    function renderFooterStrongChaptersTable() {
+      document.getElementById("footerExamLabel").textContent = activeExamTab;
+      const subjects = [
+        { name: "Physics", color: "#3A47A8" },
+        { name: "Chemistry", color: "#0F9D8A" },
+        { name: "Mathematics", color: "#7C5CD6" }
+      ];
+      const tableGrid = document.getElementById("footerStrongChaptersTable");
+
+      tableGrid.innerHTML = subjects.map(sObj => {
+        const subj = sObj.name;
+        const strongForExam = syllabusDB.filter(c =>
+          c.subject === subj &&
+          (c.exams || []).includes(activeExamTab) &&
+          (classifyChapter(c) === "FULLY_STRONG" || classifyChapter(c) === "PARTIAL")
+        );
+
+        return `
+          <div class="rounded-xl bg-[#FAF8F6] border border-[#E5E5E5] overflow-hidden">
+            <div class="px-4 py-2.5 bg-white border-b border-[#E5E5E5] flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full" style="background:${sObj.color}"></span>
+                <span class="text-xs font-black uppercase tracking-wider text-[#1E2229]">${subj}</span>
+              </div>
+              <span class="text-[10px] font-bold text-[#5A6275]">${strongForExam.length} Chapters</span>
+            </div>
+            <div class="p-3.5 space-y-3">
+              ${strongForExam.length ? strongForExam.map(ch => {
+                const pct = getChapterAvgPct(ch);
+                const isGreenSignal = pct >= 80;
+                const barFillStyle = isGreenSignal
+                  ? "background: var(--success);"
+                  : "background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);";
+                return `
+                  <button onclick="openFooterChapterPopup('${ch.id}')"
+                    class="w-full text-left group space-y-1 focus:outline-none">
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="font-bold text-[#1E2229] group-hover:text-[#6C8EF2] transition">${ch.chapter}</span>
+                      <span class="text-[11px] font-black" style="color: ${isGreenSignal ? 'var(--success)' : 'var(--primary)'};">
+                        ${pct}% ${isGreenSignal ? '●' : '↗'}
+                      </span>
+                    </div>
+                    <div class="w-full h-3 rounded-full bg-white overflow-hidden border border-[#E5E5E5] p-0.5">
+                      <div style="width: ${pct}%; ${barFillStyle}" class="h-full rounded-full transition-all duration-300"></div>
+                    </div>
+                  </button>
+                `;
+              }).join("") : `<p class="text-[11px] text-[#5A6275] py-2">No strong chapters mapped for ${activeExamTab} yet.</p>`}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openFooterChapterPopup(chId) {
+      const ch = syllabusDB.find(c => c.id === chId);
+      if (!ch) return;
+      document.getElementById("modalSubjBadge").textContent = `${ch.subject} • ${activeExamTab} (${ch.totalCatalogSubtopics || ch.subtopics.length} Subtopics)`;
+      document.getElementById("modalChapterTitle").textContent = ch.chapter;
+      document.getElementById("modalSubtopicBars").innerHTML = ch.subtopics.map(st => {
+        const isGreen = st.pct >= 80;
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-bold">
+              <span class="text-[#1E2229]">${st.name}</span>
+              <span class="${isGreen ? 'text-[#2BA88C]' : 'text-[#5B7CFA]'}">${st.pct}%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-[#FAF8F6] overflow-hidden border border-[#E5E5E5]">
+              <div style="width:${st.pct}%" class="h-full rounded-full ${isGreen ? 'bg-[#5CD1B8]' : 'bg-gradient-to-r from-[#88A5F7] to-[#FFC478]'}"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("subtopicStrengthModal").classList.remove("hidden");
+    }
+
+    function closeSubtopicModal() { document.getElementById("subtopicStrengthModal").classList.add("hidden"); }
+
+    // =========================================================================
+    // VIEW 4: ADMIN COHORT INTELLIGENCE
+    // =========================================================================
+    const DEMO_COHORT = [
+      {
+        student_id: "STU_SMERA", name: "Smera Mohanty", batch: "12J27", tracks: ["JEE Main", "JEE Advanced"],
+        readiness: 68.4, percentile: 94.2, rank_band: "AIR 4,800 – 6,200"
+      },
+      {
+        student_id: "Aarav_01", name: "Aarav Sharma", batch: "12J27", tracks: ["JEE Main", "JEE Advanced"],
+        readiness: 72.1, percentile: 96.5, rank_band: "AIR 2,900 – 3,800"
+      },
+      {
+        student_id: "Aniket_02", name: "Aniket Verma", batch: "12N27", tracks: ["NEET UG"],
+        readiness: 74.0, percentile: 95.8, rank_band: "AIR 3,400 – 4,500"
+      }
+    ];
+
+    function openAdminOverview() {
+      showView("adminView");
+      const filter = document.getElementById("adminStudentFilter");
+      filter.innerHTML = `<option value="ALL">All Students (Cohort Overview)</option>` +
+        DEMO_COHORT.map(s => `<option value="${s.student_id}">${s.name} (${s.batch})</option>`).join("");
+
+      document.getElementById("paperRemindersList").innerHTML = `
+        <div class="p-3.5 rounded-xl bg-[#FAF8F6] border border-[#E5E5E5] flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div>
+            <span class="font-extrabold text-[#1E2229]">STU_SMERA</span> cleared <b>Electrochemistry L2 Main (76%)</b>
+            <p class="text-[#F59E0B] font-bold mt-0.5">Action: Generate L2 JEE Advanced CWT (APSP Part-V) Paper</p>
+          </div>
+          <button onclick="copyTextSafe('Generate L2_ADV CWT JSON for STU_SMERA: Electrochemistry (exclude attempted IDs)')"
+            class="px-3.5 py-1.5 rounded-lg bg-[#5B7CFA] text-white font-bold hover:opacity-90">
+            Copy Gemini Branch Prompt
+          </button>
+        </div>
+      `;
+
+      document.getElementById("adminCohortBody").innerHTML = DEMO_COHORT.map(s => `
+        <tr class="hover:bg-[#FAF8F6]">
+          <td class="p-3 font-bold text-[#1E2229]">${s.name} <span class="text-[#5A6275] font-normal">(${s.student_id})</span></td>
+          <td class="p-3 text-[#5A6275] font-semibold">${s.batch}</td>
+          <td class="p-3 text-[#1E2229]">${s.tracks.join(", ")}</td>
+          <td class="p-3 font-black text-[#5B7CFA]">${s.readiness}%</td>
+          <td class="p-3 font-extrabold text-[#2BA88C]">${s.percentile}%ile</td>
+          <td class="p-3"><span class="px-2.5 py-1 rounded-full bg-[#FAF8F6] border border-[#E5E5E5] text-[#A855B8] font-bold">${s.rank_band}</span></td>
+          <td class="p-3 no-print"><button onclick="selectAdminStudent('${s.student_id}')" class="text-[#5B7CFA] font-extrabold hover:underline">View Report</button></td>
+        </tr>
+      `).join("");
+
+      document.getElementById("flaggedQuestionsList").innerHTML = `
+        <div class="p-3.5 rounded-xl border border-rose-200 bg-rose-50/40 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div>
+            <span class="font-extrabold text-[#1E2229]">Question ID: ECH-M-04</span> • Test: <b>CHM-L2M-ELEC</b> • Reported by: STU_SMERA
+            <p class="text-[#5A6275] mt-1">"Nernst equation log10 factor sign appears inverted in option B."</p>
+          </div>
+          <button onclick="copyTextSafe('Patch Question ECH-M-04 in test CHM-L2M-ELEC: Verify sign in Nernst equation option B')"
+            class="px-3.5 py-1.5 rounded-lg bg-[#1E2229] text-white font-bold hover:opacity-90">
+            Copy for Correction Branch
+          </button>
+        </div>
+      `;
+    }
+
+    function selectAdminStudent(stId) {
+      document.getElementById("adminStudentFilter").value = stId;
+      renderAdminStudentDetail();
+    }
+
+    function renderAdminStudentDetail() {
+      const val = document.getElementById("adminStudentFilter").value;
+      const card = document.getElementById("adminIndividualReportCard");
+      if (val === "ALL") { card.classList.add("hidden"); return; }
+      const st = DEMO_COHORT.find(s => s.student_id === val);
+      if (!st) return;
+
+      card.classList.remove("hidden");
+      card.innerHTML = `
+        <div class="flex items-center justify-between border-b border-[#E5E5E5] pb-3">
+          <div>
+            <h3 class="text-lg font-black text-[#24431B]">Individual Mentoring Report: ${st.name}</h3>
+            <p class="text-xs text-[#5A6275]">Batch: ${st.batch} • Cohort Percentile: <b class="text-[#2BA88C]">${st.percentile}%ile</b> • Rank Band: <b class="text-[#A855B8]">${st.rank_band}</b></p>
+          </div>
+          <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-[#5B7CFA] text-white text-xs font-bold no-print">Print Student PDF</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div class="p-4 rounded-xl bg-[#FAF8F6] border border-[#E5E5E5]">
+            <div class="font-bold text-[#5A6275]">Overall Readiness</div>
+            <div class="text-2xl font-black text-[#5B7CFA] mt-1">${st.readiness}%</div>
+          </div>
+          <div class="p-4 rounded-xl bg-[#FAF8F6] border border-[#E5E5E5]">
+            <div class="font-bold text-[#5A6275]">Rolling Accuracy</div>
+            <div class="text-2xl font-black text-[#2BA88C] mt-1">76.4%</div>
+          </div>
+          <div class="p-4 rounded-xl bg-[#FAF8F6] border border-[#E5E5E5]">
+            <div class="font-bold text-[#5A6275]">Negative Mark Discipline</div>
+            <div class="text-2xl font-black text-[#F59E0B] mt-1">84.0%</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function copyTextSafe(txt) {
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // VIEW 5: NTA CBT EXAM ENGINE
+    // =========================================================================
+    let activePaper = null;
+    let currentQIdx = 0;
+    let userResponses = {};
+    let questionStatus = {};
+    let timerInterval = null;
+    let secondsRemaining = 1800;
+
+    function launchMultiChapterPaper(paperId) {
+      const paperObj = multiChapterRecallPapers.find(p => p.id === paperId) || multiChapterRecallPapers[0];
+      activePaper = {
+        paper_meta: {
+          test_id: paperObj.id,
+          track: activeExamTab,
+          level: paperObj.complexityTag,
+          title: paperObj.title,
+          duration_minutes: 30
+        },
+        questions: [
+          {
+            question_id: "MCR-Q1",
+            type: "MCQ_SINGLE",
+            stem_html: "Two point charges $+4q$ and $-q$ are separated by distance $d$. Where is the net electric field zero on the line joining them?",
+            svg_diagram: `<svg width="280" height="54" viewBox="0 0 280 54"><line x1="20" y1="28" x2="260" y2="28" stroke="#6E6259" stroke-width="1.5"/><circle cx="70" cy="28" r="10" fill="#5B7CFA"/><text x="61" y="32" fill="#fff" font-size="10" font-weight="bold">+4q</text><circle cx="170" cy="28" r="8" fill="#F59E0B"/><text x="164" y="31" fill="#fff" font-size="10" font-weight="bold">-q</text><text x="115" y="20" fill="#6E6259" font-size="11">d</text></svg>`,
+            options: [
+              { key: "A", text: "At distance $d$ from $-q$ away from $+4q$" },
+              { key: "B", text: "At distance $d/2$ between them" },
+              { key: "C", text: "At distance $2d$ from $+4q$" },
+              { key: "D", text: "At midpoint" }
+            ],
+            correct_answer: "A"
+          },
+          {
+            question_id: "MCR-Q2",
+            type: "NUMERICAL",
+            stem_html: "Evaluate the definite integral $I = \\int_0^{\\pi/2} \\frac{\\sin^3 x}{\\sin^3 x + \\cos^3 x}\\,dx$. Express $4I / \\pi$ as an integer.",
+            correct_answer: "1"
+          }
+        ]
+      };
+
+      userResponses = {};
+      questionStatus = { 0: "not-answered", 1: "not-visited" };
+      currentQIdx = 0;
+      secondsRemaining = 30 * 60;
+
+      showView("cbtExamView");
+      document.getElementById("cbtMetaBadge").textContent = `${activePaper.paper_meta.track} • ${activePaper.paper_meta.level}`;
+      document.getElementById("cbtTitle").textContent = activePaper.paper_meta.title;
+
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        secondsRemaining--;
+        if (secondsRemaining <= 0) { clearInterval(timerInterval); submitCbtExam(); return; }
+        const m = String(Math.floor(secondsRemaining / 60)).padStart(2, "0");
+        const s = String(secondsRemaining % 60).padStart(2, "0");
+        document.getElementById("cbtTimer").textContent = `${m}:${s}`;
+      }, 1000);
+
+      renderCbtQuestion();
+    }
+
+    function renderCbtQuestion() {
+      const q = activePaper.questions[currentQIdx];
+      document.getElementById("qNumberLabel").textContent = `Question ${currentQIdx + 1} of ${activePaper.questions.length} (${q.question_id})`;
+      document.getElementById("qMarkingLabel").textContent = `Type: ${q.type} | +4 / -1`;
+      document.getElementById("qStemHtml").innerHTML = q.stem_html;
+      document.getElementById("qSvgContainer").innerHTML = q.svg_diagram || "";
+
+      const optBox = document.getElementById("qOptionsContainer");
+      const saved = userResponses[q.question_id];
+
+      if (q.type === "NUMERICAL") {
+        optBox.innerHTML = `<input type="number" step="any" value="${saved || ''}" onchange="userResponses['${q.question_id}']=this.value" placeholder="Enter numerical answer" class="px-4 py-2.5 rounded-xl border-2 border-[#5B7CFA] text-sm font-bold w-64" />`;
+      } else {
+        optBox.innerHTML = q.options.map(opt => {
+          const isChecked = saved === opt.key;
+          return `
+            <label onclick="userResponses['${q.question_id}']='${opt.key}'; renderCbtQuestion();"
+              class="flex items-center gap-3 p-3.5 rounded-xl border ${isChecked ? 'border-[#5B7CFA] bg-[#5B7CFA]/10' : 'border-[#E5E5E5] hover:bg-[#FAF8F6]'} cursor-pointer text-sm">
+              <span class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs ${isChecked ? 'bg-[#5B7CFA] text-white' : 'bg-[#FAF8F6] text-[#5A6275]'}">${opt.key}</span>
+              <span class="text-[#1E2229]">${opt.text}</span>
+            </label>
+          `;
+        }).join("");
+      }
+
+      if (window.renderMathInElement) {
+        renderMathInElement(document.getElementById("cbtExamView"), {
+          delimiters: [{ left: "$$", right: "$$", display: true }, { left: "$", right: "$", display: false }]
+        });
+      }
+
+      document.getElementById("cbtPaletteGrid").innerHTML = activePaper.questions.map((_, idx) => {
+        const st = questionStatus[idx] || "not-visited";
+        return `<button onclick="currentQIdx=${idx}; renderCbtQuestion();" class="palette-btn st-${st} ${idx === currentQIdx ? 'ring-2 ring-[#1E2229]' : ''}">${idx + 1}</button>`;
+      }).join("");
+    }
+
+    function saveAndNext() {
+      const q = activePaper.questions[currentQIdx];
+      questionStatus[currentQIdx] = userResponses[q.question_id] ? "answered" : "not-answered";
+      if (currentQIdx + 1 < activePaper.questions.length) currentQIdx++;
+      renderCbtQuestion();
+    }
+
+    function markForReviewAndNext() {
+      const q = activePaper.questions[currentQIdx];
+      questionStatus[currentQIdx] = userResponses[q.question_id] ? "ans-review" : "review";
+      if (currentQIdx + 1 < activePaper.questions.length) currentQIdx++;
+      renderCbtQuestion();
+    }
+
+    function clearResponse() {
+      delete userResponses[activePaper.questions[currentQIdx].question_id];
+      questionStatus[currentQIdx] = "not-answered";
+      renderCbtQuestion();
+    }
+
+    function navigateQuestion(delta) {
+      const next = currentQIdx + delta;
+      if (next >= 0 && next < activePaper.questions.length) {
+        currentQIdx = next;
+        renderCbtQuestion();
+      }
+    }
+
+    function flagCurrentQuestion() {
+      const q = activePaper.questions[currentQIdx];
+      const ind = document.getElementById("autoSaveIndicator");
+      if (ind) ind.textContent = `Flagged ${q.question_id} for Mentor ✓`;
+    }
+
+    function submitCbtExam() {
+      clearInterval(timerInterval);
+      exitCbtToDashboard();
+    }
+
+    function exitCbtToDashboard() {
+      clearInterval(timerInterval);
+      showView("portalDashboardView");
+      setStudyMode(activeStudyMode);
+    }
+
+    // Night Mode Toggle & Persistence
+    function toggleNightMode() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle("dark");
+      localStorage.setItem("smartprep_theme", isDark ? "dark" : "light");
+      updateThemeToggleUI(isDark);
+    }
+
+    function updateThemeToggleUI(isDark) {
+      const icon = document.getElementById("themeIcon");
+      const label = document.getElementById("themeLabel");
+      if (icon) icon.textContent = isDark ? "☀️" : "🌙";
+      if (label) label.textContent = isDark ? "Day" : "Night";
+    }
+
+    // Initialize default Login tab & saved theme on load
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedTheme = localStorage.getItem("smartprep_theme");
+      if (savedTheme === "dark") {
+        document.documentElement.classList.add("dark");
+        updateThemeToggleUI(true);
+      }
+      setLoginRole("STUDENT");
+    });
+  </script>
+</body>
+</html>

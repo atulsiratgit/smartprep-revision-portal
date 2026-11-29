@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+:root {
+/* Shared brand colors */
+--primary:   #3A47A8;
+--secondary: #0F9D8A;
+--accent:    #F5A524;
+
+/* Status colors (same on both dashboards) */
+--success:   #2E9E5B;
+--danger:    #D64545;
+--review:    #7C5CD6;
+--warning:   #F5A524;
+
+/* Student dashboard */
+--student-bg:       #F6F7FC;
+--student-surface:  #FFFFFF;
+--student-sidebar:  #FFFFFF;
+--student-text:     #1B1F3B;
+--student-muted:    #6B7090;
+--student-border:   #DDE0F0;
+--student-tint:     #E8EAFB;
+
+/* Admin dashboard */
+--admin-bg:           #F1F3F7;
+--admin-surface:      #FFFFFF;
+--admin-sidebar:      #1E2347;
+--admin-sidebar-text: #A9AFD6;
+--admin-text:         #161B2E;
+--admin-muted:        #5F6783;
+--admin-border:       #D9DDE8;
+--admin-tint:         #E8EAFB;
+
+/* Badge colors */
+--badge-success-text: #1F7A44;
+--badge-success-bg:   #E3F4EA;
+--badge-danger-text:  #A83030;
+--badge-danger-bg:    #FBE6E6;
+--badge-review-text:  #5B3FB5;
+--badge-review-bg:    #EEE9FB;
+--badge-warning-text: #8A5A00;
+--badge-warning-bg:   #FDF0D5;
+}
+
+body {
+font-family: 'Inter', system-ui, -apple-system, sans-serif;
+background-color: var(--student-bg);
+color: var(--student-text);
+overflow-x: hidden;
+}
+
+@media print {
+.no-print { display: none !important; }
+body { background: #ffffff !important; color: #000000 !important; }
+}
