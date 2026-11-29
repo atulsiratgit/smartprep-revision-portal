@@ -1,0 +1,6 @@
+{
+  "name": "Smartprep Academy",
+  "description": "Adaptive Revision, Syllabus Mastery & NTA CBT Assessment Portal for JEE, NEET, IB & Olympiads.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
